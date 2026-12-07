@@ -16,9 +16,12 @@ export default function Footer({ isOtherDoors = false }) {
               <span className="tubo-footer-wordmark" aria-label="Eshiklar olami">ESHIKLAR OLAMI</span>
             ) : (
               <img
-                src="/images/logo.png"
+                src="/images/brand/rasulov-gi-light.svg"
                 alt={`${site.brand} — ${site.brandTagline}`}
-                className="h-[3.79rem] w-auto"
+                width="651"
+                height="224"
+                loading="lazy"
+                className="h-12 w-auto"
               />
             )}
           </Link>

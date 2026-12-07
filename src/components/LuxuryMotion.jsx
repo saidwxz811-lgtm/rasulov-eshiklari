@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { doorForPath } from '../data/doorScene'
+import BrandEmblem from './BrandEmblem'
 
 // Full-screen brand motion.
 // - LuxuryLoader: the opening intro, shown once on first load.
@@ -10,6 +11,8 @@ import { doorForPath } from '../data/doorScene'
 //   and the camera walks through the doorway into the new page.
 
 const brandSubtitle = (brand) => (brand === 'ESHIKLAR OLAMI' ? 'DOOR COLLECTION' : 'INTERIOR OBJECTS')
+// Rasulov GI ('RGI') shows its logo; other brands are set in type.
+const hasLogo = (brand) => brand === 'RGI'
 
 export function LuxuryLoader({ brand = 'RGI', completed = false, onExited }) {
   return (
@@ -21,7 +24,11 @@ export function LuxuryLoader({ brand = 'RGI', completed = false, onExited }) {
       }}
     >
       <div className="loader-ring" />
-      <div className="loader-mark"><span>{brand}</span><i /><small>{brandSubtitle(brand)}</small></div>
+      <div className="loader-mark">
+        {hasLogo(brand) ? <BrandEmblem className="loader-emblem" /> : <span>{brand}</span>}
+        <i />
+        <small>{brandSubtitle(brand)}</small>
+      </div>
       <div className="loader-progress"><span /></div>
     </div>
   )
@@ -125,7 +132,15 @@ export function RouteDoors({ brand = 'RGI', phase = 'idle', scene, run = 0, enab
       {/* Always laid out (transparent when idle) so its web font is rasterised
           ahead of time; first-time text raster stalled a frame. */}
       <div className="door-fx__brand">
-        <span className={brand.length > 4 ? 'is-long' : ''}>{brand}</span>
+        {hasLogo(brand) ? (
+          // Navy logo on the lit 3D room, gold and white on the flat dark fade.
+          <div className="door-fx__logos">
+            <img className="door-fx__logo is-dark" src="/images/brand/rasulov-gi.svg" alt="" width="651" height="224" />
+            <img className="door-fx__logo is-light" src="/images/brand/rasulov-gi-light.svg" alt="" width="651" height="224" />
+          </div>
+        ) : (
+          <span className={brand.length > 4 ? 'is-long' : ''}>{brand}</span>
+        )}
         <i />
         <small>{brandSubtitle(brand)}</small>
       </div>

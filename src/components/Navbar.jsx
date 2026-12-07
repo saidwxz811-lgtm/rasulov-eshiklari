@@ -39,9 +39,11 @@ export default function Navbar({ isOtherDoors = false }) {
           ) : (
             <>
               <img
-                src="/images/logo.png"
+                src="/images/brand/rasulov-gi.svg"
                 alt={`${site.brand} — ${site.brandTagline}`}
-                className="h-[2.8rem] w-auto transition-transform duration-500 ease-out hover:scale-105 md:h-[3.3rem]"
+                width="651"
+                height="224"
+                className="h-9 w-auto transition-transform duration-500 ease-out hover:scale-105 md:h-11"
               />
               <span className="hidden border-l border-black/10 pl-3 font-display text-[12px] font-medium uppercase tracking-[0.2em] text-stone-700 xl:inline">
                 {t.nav.brand}
