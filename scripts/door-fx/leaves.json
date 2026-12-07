@@ -1,0 +1,1030 @@
+{
+ "_comment": "Door leaf position in each product photo, as fractions of the photo: [left, right, top, bottom] plus, for two-leaf doors, the x of the meeting seam. Measured by eye on a grid, then snapped to the nearest strong edge by build-door-fx.mjs. Handle side and leaf count live in src/data/products.js.",
+ "_glassComment": "Glazed area of each leaf, as [left, right, top, bottom] fractions of the cropped leaf. Inside it, pixels that differ from the paint are frosted; muntins and frames (paint coloured) stay.",
+ "_glass": {
+  "doors/luvr-2-oq.webp": [
+   [
+    0.095,
+    0.41,
+    0.055,
+    0.953
+   ],
+   [
+    0.595,
+    0.905,
+    0.055,
+    0.953
+   ]
+  ],
+  "doors/luvr-2-pushti-jigarang.webp": [
+   [
+    0.095,
+    0.41,
+    0.055,
+    0.953
+   ],
+   [
+    0.595,
+    0.905,
+    0.055,
+    0.953
+   ]
+  ],
+  "doors/luvr-2-warm-grey.webp": [
+   [
+    0.095,
+    0.41,
+    0.055,
+    0.953
+   ],
+   [
+    0.595,
+    0.905,
+    0.055,
+    0.953
+   ]
+  ],
+  "doors/luvr-3-oq.webp": [
+   [
+    0.28,
+    0.72,
+    0.11,
+    0.59
+   ]
+  ],
+  "doors/luvr-3-pushti-jigarang.webp": [
+   [
+    0.28,
+    0.72,
+    0.11,
+    0.59
+   ]
+  ],
+  "doors/luvr-3-warm-grey.webp": [
+   [
+    0.28,
+    0.72,
+    0.11,
+    0.59
+   ]
+  ],
+  "doors/luvr-oq.webp": [
+   [
+    0.19,
+    0.81,
+    0.07,
+    0.906
+   ]
+  ],
+  "doors/luvr-warm-grey.webp": [
+   [
+    0.19,
+    0.81,
+    0.07,
+    0.906
+   ]
+  ],
+  "doors/remini-glass-2-oq.webp": [
+   [
+    0.11,
+    0.41,
+    0.07,
+    0.906
+   ],
+   [
+    0.6,
+    0.89,
+    0.07,
+    0.906
+   ]
+  ],
+  "doors/remini-glass-2-pushti-jigarang.webp": [
+   [
+    0.11,
+    0.41,
+    0.07,
+    0.906
+   ],
+   [
+    0.6,
+    0.89,
+    0.07,
+    0.906
+   ]
+  ],
+  "doors/remini-glass-2-warm-grey.webp": [
+   [
+    0.11,
+    0.41,
+    0.07,
+    0.906
+   ],
+   [
+    0.6,
+    0.89,
+    0.07,
+    0.906
+   ]
+  ],
+  "doors/remini-glass-3-oq.webp": [
+   [
+    0.09,
+    0.4,
+    0.07,
+    0.93
+   ],
+   [
+    0.58,
+    0.88,
+    0.07,
+    0.93
+   ]
+  ],
+  "doors/remini-glass-oq.webp": [
+   [
+    0.105,
+    0.377,
+    0.06,
+    0.903
+   ],
+   [
+    0.63,
+    0.9,
+    0.06,
+    0.903
+   ]
+  ],
+  "doors/remini-glass-greige.webp": [
+   [
+    0.105,
+    0.377,
+    0.06,
+    0.903
+   ],
+   [
+    0.63,
+    0.9,
+    0.06,
+    0.903
+   ]
+  ],
+  "doors/remini-glass-pushti-jigarang.webp": [
+   [
+    0.105,
+    0.377,
+    0.06,
+    0.903
+   ],
+   [
+    0.63,
+    0.9,
+    0.06,
+    0.903
+   ]
+  ],
+  "doors/remini-glass-oq-4.webp": [
+   [
+    0.094,
+    0.4,
+    0.06,
+    0.906
+   ],
+   [
+    0.6,
+    0.9,
+    0.06,
+    0.906
+   ]
+  ],
+  "doors/remini-glass-oq-5.webp": [
+   [
+    0.18,
+    0.83,
+    0.055,
+    0.906
+   ]
+  ],
+  "doors/remini-glass-oq-6.webp": [
+   [
+    0.11,
+    0.24,
+    0.07,
+    0.906
+   ],
+   [
+    0.49,
+    0.88,
+    0.07,
+    0.906
+   ]
+  ],
+  "doors/remini-glass-taupe-7.webp": [
+   [
+    0.094,
+    0.41,
+    0.047,
+    0.55
+   ],
+   [
+    0.59,
+    0.91,
+    0.047,
+    0.55
+   ],
+   [
+    0.094,
+    0.41,
+    0.65,
+    0.945
+   ],
+   [
+    0.59,
+    0.91,
+    0.65,
+    0.945
+   ]
+  ],
+  "doors/versailles-oq-10.webp": [
+   [
+    0.226,
+    0.8,
+    0.07,
+    0.677
+   ]
+  ],
+  "doors/versailles-oq-11.webp": [
+   [
+    0.115,
+    0.21,
+    0.06,
+    0.62
+   ],
+   [
+    0.44,
+    0.85,
+    0.086,
+    0.64
+   ]
+  ],
+  "doors/versailles-oq-12.webp": [
+   [
+    0.2,
+    0.85,
+    0.078,
+    0.903
+   ]
+  ],
+  "doors/versailles-oq-2.webp": [
+   [
+    0.105,
+    0.4,
+    0.07,
+    0.906
+   ],
+   [
+    0.61,
+    0.9,
+    0.07,
+    0.906
+   ]
+  ],
+  "doors/versailles-oq-3.webp": [
+   [
+    0.12,
+    0.2,
+    0.066,
+    0.727
+   ],
+   [
+    0.45,
+    0.857,
+    0.066,
+    0.727
+   ]
+  ],
+  "doors/versailles-oq-4.webp": [
+   [
+    0.1,
+    0.405,
+    0.063,
+    0.664
+   ],
+   [
+    0.6,
+    0.91,
+    0.063,
+    0.664
+   ]
+  ],
+  "doors/versailles-oq-5.webp": [
+   [
+    0.11,
+    0.25,
+    0.06,
+    0.7
+   ],
+   [
+    0.46,
+    0.886,
+    0.06,
+    0.7
+   ]
+  ],
+  "doors/versailles-oq-6.webp": [
+   [
+    0.104,
+    0.395,
+    0.063,
+    0.914
+   ],
+   [
+    0.593,
+    0.909,
+    0.063,
+    0.914
+   ]
+  ],
+  "doors/versailles-oq-7.webp": [
+   [
+    0.21,
+    0.79,
+    0.063,
+    0.914
+   ]
+  ],
+  "doors/versailles-oq-9.webp": [
+   [
+    0.12,
+    0.233,
+    0.063,
+    0.68
+   ],
+   [
+    0.505,
+    0.895,
+    0.063,
+    0.68
+   ]
+  ],
+  "doors/versailles-oq.webp": [
+   [
+    0.18,
+    0.82,
+    0.063,
+    0.903
+   ]
+  ],
+  "doors/versailles-sariq-8.webp": [
+   [
+    0.25,
+    0.75,
+    0.075,
+    0.903
+   ]
+  ],
+  "tubo/model-102.webp": [
+   [
+    0.265,
+    0.75,
+    0.106,
+    0.578
+   ]
+  ],
+  "tubo/model-104.webp": [
+   [
+    0.28,
+    0.73,
+    0.11,
+    0.578
+   ]
+  ],
+  "tubo/model-106.webp": [
+   [
+    0.31,
+    0.68,
+    0.137,
+    0.547
+   ]
+  ],
+  "tubo/model-111.webp": [
+   [
+    0.19,
+    0.8,
+    0.075,
+    0.903
+   ]
+  ],
+  "tubo/model-112.webp": [
+   [
+    0.19,
+    0.84,
+    0.066,
+    0.903
+   ]
+  ],
+  "tubo/model-114.webp": [
+   [
+    0.31,
+    0.69,
+    0.128,
+    0.875
+   ]
+  ]
+ },
+ "_glassOptionsComment": "frost: 0 keeps the photo (no room visible through textured or tinted glass); ref: reuse the glass mask of the white variant of the same model; keepGold: false where warm reflections look like brass. fill / keep: rectangles (leaf fractions) forced to glass / to solid. whole: the whole glazed area is glass (leaded glass without muntins).",
+ "_glassOptions": {
+  "doors/luvr-2-pushti-jigarang.webp": {
+   "ref": "doors/luvr-2-oq.webp",
+   "keep": [
+    [
+     0.15,
+     0.38,
+     0.66,
+     0.8
+    ],
+    [
+     0.62,
+     0.85,
+     0.66,
+     0.8
+    ]
+   ]
+  },
+  "doors/luvr-2-warm-grey.webp": {
+   "ref": "doors/luvr-2-oq.webp",
+   "keep": [
+    [
+     0.15,
+     0.38,
+     0.66,
+     0.8
+    ],
+    [
+     0.62,
+     0.85,
+     0.66,
+     0.8
+    ]
+   ]
+  },
+  "doors/luvr-3-oq.webp": {
+   "frost": 0
+  },
+  "doors/luvr-3-pushti-jigarang.webp": {
+   "frost": 0
+  },
+  "doors/luvr-3-warm-grey.webp": {
+   "frost": 0
+  },
+  "doors/luvr-oq.webp": {
+   "keepGold": false
+  },
+  "doors/luvr-warm-grey.webp": {
+   "keepGold": false,
+   "ref": "doors/luvr-oq.webp"
+  },
+  "doors/remini-glass-2-pushti-jigarang.webp": {
+   "ref": "doors/remini-glass-2-oq.webp"
+  },
+  "doors/remini-glass-2-warm-grey.webp": {
+   "ref": "doors/remini-glass-2-oq.webp"
+  },
+  "doors/remini-glass-greige.webp": {
+   "ref": "doors/remini-glass-oq.webp"
+  },
+  "doors/remini-glass-pushti-jigarang.webp": {
+   "ref": "doors/remini-glass-oq.webp"
+  },
+  "doors/remini-glass-oq-4.webp": {
+   "keepGold": false,
+   "fill": [
+    [
+     0.62,
+     0.9,
+     0.1,
+     0.21
+    ]
+   ]
+  },
+  "doors/remini-glass-oq-5.webp": {
+   "keepGold": false
+  },
+  "doors/versailles-oq-10.webp": {
+   "frost": 0
+  },
+  "doors/versailles-oq-5.webp": {
+   "keepGold": false
+  },
+  "doors/versailles-oq-6.webp": {
+   "frost": 0,
+   "whole": true
+  },
+  "doors/versailles-oq-9.webp": {
+   "frost": 0
+  },
+  "tubo/model-102.webp": {
+   "frost": 0
+  },
+  "tubo/model-104.webp": {
+   "frost": 0
+  },
+  "tubo/model-106.webp": {
+   "frost": 0
+  },
+  "tubo/model-111.webp": {
+   "frost": 0
+  },
+  "tubo/model-112.webp": {
+   "frost": 0
+  },
+  "tubo/model-114.webp": {
+   "frost": 0
+  },
+  "doors/luvr-2-oq.webp": {
+   "keep": [
+    [
+     0.15,
+     0.38,
+     0.66,
+     0.8
+    ],
+    [
+     0.62,
+     0.85,
+     0.66,
+     0.8
+    ]
+   ],
+   "fill": [
+    [
+     0.1,
+     0.19,
+     0.27,
+     0.47
+    ]
+   ]
+  },
+  "doors/remini-glass-2-oq.webp": {
+   "whole": true
+  },
+  "doors/versailles-oq-12.webp": {
+   "whole": true
+  },
+  "doors/versailles-oq-4.webp": {
+   "whole": true
+  },
+  "doors/versailles-oq.webp": {
+   "whole": true
+  },
+  "doors/remini-glass-3-oq.webp": {
+   "frost": 0
+  },
+  "doors/versailles-oq-11.webp": {
+   "frost": 0
+  },
+  "doors/remini-glass-oq-6.webp": {
+   "keepGold": false
+  },
+  "doors/versailles-sariq-8.webp": {
+   "keepGold": false
+  }
+ },
+ "_fixComment": "Corrections added to the snapped edges (fractions of the photo).",
+ "_fix": {
+  "doors/remini-glass-oq-4.webp": {
+   "left": 0.02
+  },
+  "tubo/model-110.webp": {
+   "bottom": 0.004
+  }
+ },
+ "doors/classic-1.webp": [
+  0.315,
+  0.69,
+  0.21,
+  0.926
+ ],
+ "doors/elegant-venera-oq.webp": [
+  0.31,
+  0.6875,
+  0.204,
+  0.907
+ ],
+ "doors/elegant-venera-orex.webp": [
+  0.306,
+  0.69,
+  0.204,
+  0.907
+ ],
+ "doors/knyaz-gold-2.webp": [
+  0.331,
+  0.685,
+  0.248,
+  0.92
+ ],
+ "doors/knyaz-oq.webp": [
+  0.3,
+  0.696,
+  0.173,
+  0.92
+ ],
+ "doors/knyaz-orex.webp": [
+  0.3025,
+  0.696,
+  0.161,
+  0.911
+ ],
+ "doors/luvr-2-oq.webp": [
+  0.2275,
+  0.785,
+  0.167,
+  0.888,
+  0.506
+ ],
+ "doors/luvr-2-pushti-jigarang.webp": [
+  0.2275,
+  0.785,
+  0.167,
+  0.888,
+  0.506
+ ],
+ "doors/luvr-2-warm-grey.webp": [
+  0.2,
+  0.8,
+  0.161,
+  0.926,
+  0.5
+ ],
+ "doors/luvr-3-oq.webp": [
+  0.306,
+  0.7,
+  0.167,
+  0.926
+ ],
+ "doors/luvr-3-pushti-jigarang.webp": [
+  0.306,
+  0.696,
+  0.173,
+  0.926
+ ],
+ "doors/luvr-3-warm-grey.webp": [
+  0.3125,
+  0.69,
+  0.17,
+  0.92
+ ],
+ "doors/luvr-oq.webp": [
+  0.31,
+  0.69,
+  0.204,
+  0.907
+ ],
+ "doors/luvr-warm-grey.webp": [
+  0.31,
+  0.69,
+  0.204,
+  0.91
+ ],
+ "doors/modena-oq.webp": [
+  0.3,
+  0.696,
+  0.204,
+  0.903
+ ],
+ "doors/modena-orex.webp": [
+  0.2975,
+  0.6975,
+  0.204,
+  0.903
+ ],
+ "doors/remini-2-oq.webp": [
+  0.3,
+  0.7,
+  0.18,
+  0.876
+ ],
+ "doors/remini-2-pushti-jigarang.webp": [
+  0.2975,
+  0.7025,
+  0.186,
+  0.882
+ ],
+ "doors/remini-4-greige.webp": [
+  0.304,
+  0.6875,
+  0.173,
+  0.903
+ ],
+ "doors/remini-4-oq.webp": [
+  0.3,
+  0.6875,
+  0.173,
+  0.903
+ ],
+ "doors/remini-glass-2-oq.webp": [
+  0.2525,
+  0.744,
+  0.18,
+  0.882,
+  0.498
+ ],
+ "doors/remini-glass-2-pushti-jigarang.webp": [
+  0.254,
+  0.746,
+  0.177,
+  0.882,
+  0.5
+ ],
+ "doors/remini-glass-2-warm-grey.webp": [
+  0.254,
+  0.746,
+  0.177,
+  0.882,
+  0.5
+ ],
+ "doors/remini-glass-3-oq.webp": [
+  0.244,
+  0.7625,
+  0.273,
+  0.874,
+  0.503
+ ],
+ "doors/remini-glass-greige.webp": [
+  0.25,
+  0.744,
+  0.18,
+  0.88,
+  0.497
+ ],
+ "doors/remini-glass-oq-4.webp": [
+  0.225,
+  0.78,
+  0.26,
+  0.857,
+  0.5
+ ],
+ "doors/remini-glass-oq-5.webp": [
+  0.356,
+  0.644,
+  0.229,
+  0.916
+ ],
+ "doors/remini-glass-oq-6.webp": [
+  0.265,
+  0.7375,
+  0.26,
+  0.898,
+  0.44
+ ],
+ "doors/remini-glass-oq.webp": [
+  0.266,
+  0.725,
+  0.186,
+  0.882,
+  0.4975
+ ],
+ "doors/remini-glass-pushti-jigarang.webp": [
+  0.256,
+  0.7375,
+  0.18,
+  0.876,
+  0.497
+ ],
+ "doors/remini-glass-taupe-7.webp": [
+  0.329,
+  0.719,
+  0.235,
+  0.82,
+  0.524
+ ],
+ "doors/standart-7.webp": [
+  0.3125,
+  0.69,
+  0.204,
+  0.897
+ ],
+ "doors/venera-gold.webp": [
+  0.306,
+  0.6875,
+  0.217,
+  0.895
+ ],
+ "doors/venera-oq.webp": [
+  0.306,
+  0.6875,
+  0.217,
+  0.895
+ ],
+ "doors/venera-orex.webp": [
+  0.306,
+  0.69,
+  0.217,
+  0.898
+ ],
+ "doors/verona-oq-2.webp": [
+  0.3525,
+  0.66,
+  0.242,
+  0.907
+ ],
+ "doors/verona-oq.webp": [
+  0.31,
+  0.69,
+  0.204,
+  0.9
+ ],
+ "doors/verona-orex.webp": [
+  0.306,
+  0.69,
+  0.204,
+  0.903
+ ],
+ "doors/versailles-oq-10.webp": [
+  0.346,
+  0.6525,
+  0.267,
+  0.901
+ ],
+ "doors/versailles-oq-11.webp": [
+  0.304,
+  0.7,
+  0.26,
+  0.87,
+  0.456
+ ],
+ "doors/versailles-oq-12.webp": [
+  0.335,
+  0.669,
+  0.236,
+  0.839
+ ],
+ "doors/versailles-oq-2.webp": [
+  0.2375,
+  0.775,
+  0.254,
+  0.87,
+  0.506
+ ],
+ "doors/versailles-oq-3.webp": [
+  0.265,
+  0.7375,
+  0.234,
+  0.913,
+  0.406
+ ],
+ "doors/versailles-oq-4.webp": [
+  0.2625,
+  0.744,
+  0.232,
+  0.867,
+  0.5
+ ],
+ "doors/versailles-oq-5.webp": [
+  0.2625,
+  0.75,
+  0.194,
+  0.898,
+  0.431
+ ],
+ "doors/versailles-oq-6.webp": [
+  0.204,
+  0.8,
+  0.186,
+  0.886,
+  0.4975
+ ],
+ "doors/versailles-oq-7.webp": [
+  0.3275,
+  0.675,
+  0.189,
+  0.888
+ ],
+ "doors/versailles-oq-9.webp": [
+  0.2725,
+  0.725,
+  0.204,
+  0.898,
+  0.435
+ ],
+ "doors/versailles-oq.webp": [
+  0.334,
+  0.669,
+  0.245,
+  0.895
+ ],
+ "doors/versailles-sariq-8.webp": [
+  0.335,
+  0.675,
+  0.204,
+  0.888
+ ],
+ "doors/versal-oq-2.webp": [
+  0.34,
+  0.6875,
+  0.291,
+  0.857,
+  0.485
+ ],
+ "doors/versal-oq.webp": [
+  0.31,
+  0.6875,
+  0.229,
+  0.895
+ ],
+ "doors/versal-orex.webp": [
+  0.306,
+  0.69,
+  0.229,
+  0.895
+ ],
+ "tubo/model-101.webp": [
+  0.319,
+  0.734,
+  0.092,
+  0.855
+ ],
+ "tubo/model-102.webp": [
+  0.329,
+  0.746,
+  0.092,
+  0.857
+ ],
+ "tubo/model-103.webp": [
+  0.3225,
+  0.7375,
+  0.092,
+  0.857
+ ],
+ "tubo/model-104.webp": [
+  0.331,
+  0.75,
+  0.092,
+  0.851
+ ],
+ "tubo/model-105.webp": [
+  0.269,
+  0.7275,
+  0.105,
+  0.861
+ ],
+ "tubo/model-106.webp": [
+  0.271,
+  0.7275,
+  0.105,
+  0.861
+ ],
+ "tubo/model-107.webp": [
+  0.266,
+  0.735,
+  0.099,
+  0.857
+ ],
+ "tubo/model-108.webp": [
+  0.281,
+  0.7125,
+  0.14,
+  0.839
+ ],
+ "tubo/model-109.webp": [
+  0.281,
+  0.7125,
+  0.142,
+  0.857
+ ],
+ "tubo/model-110.webp": [
+  0.275,
+  0.756,
+  0.124,
+  0.913
+ ],
+ "tubo/model-111.webp": [
+  0.2725,
+  0.7275,
+  0.124,
+  0.886
+ ],
+ "tubo/model-112.webp": [
+  0.275,
+  0.7125,
+  0.145,
+  0.839
+ ],
+ "tubo/model-113.webp": [
+  0.269,
+  0.7275,
+  0.142,
+  0.845
+ ],
+ "tubo/model-114.webp": [
+  0.281,
+  0.719,
+  0.14,
+  0.861
+ ],
+ "tubo/model-115.webp": [
+  0.265,
+  0.7275,
+  0.13,
+  0.833
+ ]
+}

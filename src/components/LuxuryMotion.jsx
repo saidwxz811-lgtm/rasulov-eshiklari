@@ -1,41 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
+import { doorForPath } from '../data/doorScene'
 
 // Full-screen brand motion.
 // - LuxuryLoader: the opening intro, shown once on first load.
 // - RouteDoors: a real-time 3D door transition between pages (three.js, see
-//   doorStage.js). A lit wall with one of the shop's own doors covers the old
-//   page; the next page mounts out of sight; then the door opens and the
-//   camera walks through the doorway into the new page.
+//   doorStage.js). The door of the page being opened (doorForPath: the
+//   product itself, or the list page's main door) covers the old page; the
+//   next page mounts out of sight; then the door swings away on its hinges
+//   and the camera walks through the doorway into the new page.
 
 const brandSubtitle = (brand) => (brand === 'ESHIKLAR OLAMI' ? 'DOOR COLLECTION' : 'INTERIOR OBJECTS')
-
-// Door leaves cropped from the product photos (width / height ratio), which
-// side the hinges are on (opposite the handle) and the colour of the edges.
-const SINGLE_DOORS = [
-  { src: '/images/door-fx/knyaz-oq.webp', ratio: 0.391, hinge: 'right', edge: '#efece6' },
-  { src: '/images/door-fx/knyaz-orex.webp', ratio: 0.398, hinge: 'right', edge: '#6a4329' },
-  { src: '/images/door-fx/classic.webp', ratio: 0.392, hinge: 'left', edge: '#efe6d4' },
-  { src: '/images/door-fx/venera-orex.webp', ratio: 0.406, hinge: 'right', edge: '#6d4127' },
-  { src: '/images/door-fx/model-102.webp', ratio: 0.409, hinge: 'right', edge: '#ecebe7' },
-]
-const DOUBLE_DOORS = [
-  { src: '/images/door-fx/luvr-2.webp', ratio: 0.593, edge: '#eeebe3' },
-  { src: '/images/door-fx/versailles-6.webp', ratio: 0.663, edge: '#e9ddc8' },
-]
-const ALL_DOORS = [...SINGLE_DOORS, ...DOUBLE_DOORS]
-
-// The four door styles; each transition picks one at random.
-const DOOR_STYLES = ['double', 'single', 'pivot', 'slide']
-
-const randomItem = (items) => items[Math.floor(Math.random() * items.length)]
-
-// Next door style (never the same twice in a row) plus a photo for it.
-export function pickDoorScene(previous) {
-  const variant = randomItem(DOOR_STYLES.filter((name) => name !== previous?.variant))
-  const pool = variant === 'double' ? DOUBLE_DOORS : SINGLE_DOORS
-  const choices = pool.filter((door) => door.src !== previous?.door?.src)
-  return { variant, door: randomItem(choices.length ? choices : pool) }
-}
 
 export function LuxuryLoader({ brand = 'RGI', completed = false, onExited }) {
   return (
@@ -80,16 +54,20 @@ export function RouteDoors({ brand = 'RGI', phase = 'idle', scene, run = 0, enab
       import('./doorStage.js')
         .then(({ createDoorStage }) => {
           if (cancelled) return
-          const stage = createDoorStage(canvasRef.current, hostRef.current, floodRef.current, ALL_DOORS)
+          const stage = createDoorStage(canvasRef.current, hostRef.current, floodRef.current)
           stageRef.current = stage
-          if (import.meta.env.DEV) window.__doorStage = { stage, doors: { single: SINGLE_DOORS, double: DOUBLE_DOORS } }
+          if (import.meta.env.DEV) window.__doorStage = { stage, doorForPath }
           idle = whenIdle(() => {
             if (cancelled) return
             setWarming(true)
-            stage.warm({ double: DOUBLE_DOORS[0], single: SINGLE_DOORS[0] }, () => {
+            // A single and a two-leaf door: every shader the scene uses.
+            stage.warm([doorForPath('/mahsulotlar'), doorForPath('/mahsulot/other-luvar-2')], () => {
               if (cancelled) return
               setWarming(false)
               setReady(true)
+              // The main doors of the list pages are fetched now; products
+              // when a link to them is pointed at (below).
+              ;['/mahsulotlar', '/boshqa-eshiklar', '/aloqa'].forEach((path) => stage.preload(doorForPath(path)))
             })
           }, 1500)
         })
@@ -103,6 +81,21 @@ export function RouteDoors({ brand = 'RGI', phase = 'idle', scene, run = 0, enab
       setReady(false)
     }
   }, [enabled])
+
+  // Fetch a product's door textures as soon as its link is pointed at,
+  // touched or focused, so they are ready by the click.
+  useEffect(() => {
+    if (!ready) return undefined
+    const onIntent = (event) => {
+      const link = event.target.closest?.('a[href*="#/mahsulot/"]')
+      if (!link) return
+      const path = link.getAttribute('href').split('#')[1]?.split('?')[0]
+      if (path) stageRef.current?.preload(doorForPath(path))
+    }
+    const options = { passive: true, capture: true }
+    ;['pointerover', 'touchstart', 'focusin'].forEach((type) => document.addEventListener(type, onIntent, options))
+    return () => ['pointerover', 'touchstart', 'focusin'].forEach((type) => document.removeEventListener(type, onIntent, options))
+  }, [ready])
 
   useEffect(() => {
     if (!run) return
@@ -127,6 +120,7 @@ export function RouteDoors({ brand = 'RGI', phase = 'idle', scene, run = 0, enab
       <div ref={hostRef} className="door-fx__stage">
         <canvas ref={canvasRef} className="door-fx__canvas" />
         <div className="door-fx__vignette" />
+        <div className="door-fx__grain" />
       </div>
       {/* Always laid out (transparent when idle) so its web font is rasterised
           ahead of time; first-time text raster stalled a frame. */}

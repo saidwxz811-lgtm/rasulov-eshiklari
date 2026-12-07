@@ -8,11 +8,12 @@ import { useSEO } from '../hooks/useSEO'
 import { useLanguage } from '../context/LanguageContext'
 import { getLocalizedColorName, getLocalizedProduct } from '../data/productTranslations'
 import { recordProductView } from '../data/productPopularity'
+import { defaultVariantIndex } from '../data/doorScene'
 
 export default function ProductDetail() {
   const { id } = useParams()
   const product = [...products, ...otherDoors].find((p) => p.id === id)
-  const [activeColor, setActiveColor] = useState(0)
+  const [activeColor, setActiveColor] = useState(() => defaultVariantIndex([...products, ...otherDoors].find((p) => p.id === id)))
   const recordedProduct = useRef('')
   const { language, t } = useLanguage()
   const localizedProduct = getLocalizedProduct(product, language)
@@ -33,8 +34,10 @@ export default function ProductDetail() {
   const selectedVariant = colorVariants[activeColor] ?? colorVariants[0]
   const related = [...products, ...otherDoors].filter((p) => p.category === product.category && p.id !== product.id).slice(0, 3)
 
+  // Open on the colour shown on the product card (and in the door
+  // transition), which is not always the first variant.
   useEffect(() => {
-    setActiveColor(0)
+    setActiveColor(defaultVariantIndex(product))
   }, [product.id])
 
   useEffect(() => {

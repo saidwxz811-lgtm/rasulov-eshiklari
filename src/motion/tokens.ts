@@ -15,7 +15,7 @@ export const DOOR_TIMELINE = {
 
 /** Door geometry and camera values tied to the choreography. */
 export const DOOR_MOTION = {
-  openAngle: 95, // degrees
+  openAngle: 82, // degrees: the leaf stops short of the wall, still in view
   pivotAngle: 90,
   handleNudge: 0.9, // degrees the leaf gives when the latch releases
   dollyFrom: 0.6, // metres further back at the start of the cover

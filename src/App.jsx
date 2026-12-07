@@ -1,8 +1,9 @@
-import { startTransition, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, startTransition, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Navigate, Routes, Route, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
-import { LuxuryLoader, RouteDoors, pickDoorScene } from './components/LuxuryMotion'
+import { LuxuryLoader, RouteDoors } from './components/LuxuryMotion'
+import { doorForPath } from './data/doorScene'
 import { DOOR_TIMELINE } from './motion/tokens'
 import StickyActionBar from './components/StickyActionBar'
 import ProductsPage from './pages/ProductsPage'
@@ -11,6 +12,9 @@ import ProductDetail from './pages/ProductDetail'
 import ContactPage from './pages/ContactPage'
 import NotFound from './pages/NotFound'
 import { otherDoors } from './data/products'
+
+// Dev-only door transition workbench at #/__doorfx (not in production builds).
+const DoorFxDebug = import.meta.env.DEV ? lazy(() => import('./dev/DoorFxDebug')) : null
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -35,7 +39,7 @@ export default function App() {
   // screen, so the old page stays put until it is fully hidden.
   const [displayLocation, setDisplayLocation] = useState(location)
   const [phase, setPhase] = useState('idle') // idle | cover | hold | reveal
-  const [scene, setScene] = useState(null) // { variant, door }
+  const [scene, setScene] = useState(null) // the door shown: see doorForPath
   const [run, setRun] = useState(0) // one per door transition
   const [intro, setIntro] = useState(() => (prefersReducedMotion() ? 'done' : 'show')) // show | exit | done
   const [announcement, setAnnouncement] = useState('')
@@ -63,7 +67,7 @@ export default function App() {
       return
     }
     // idle, or a click while the last door is fading out: start a new door
-    setScene((previous) => pickDoorScene(previous))
+    setScene(doorForPath(location.pathname))
     setRun((n) => n + 1)
     setPhase('cover')
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -141,6 +145,7 @@ export default function App() {
             <Route path="/mahsulotlar" element={<ProductsPage />} />
             <Route path="/mahsulot/:id" element={<ProductDetail />} />
             <Route path="/aloqa" element={<ContactPage />} />
+            {DoorFxDebug && <Route path="/__doorfx" element={<Suspense fallback={null}><DoorFxDebug /></Suspense>} />}
             <Route path="*" element={<NotFound />} />
           </Routes>
         </div>

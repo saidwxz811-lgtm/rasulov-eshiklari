@@ -1,0 +1,839 @@
+{
+ "/images/doors/luvr-2-oq.webp": {
+  "id": "luvr-2-oq",
+  "ratio": 0.5886,
+  "split": 0.5025,
+  "edge": "#ccc9c4",
+  "glass": true,
+  "crop": [
+   0.2127,
+   0.1858,
+   0.7753,
+   0.9026
+  ]
+ },
+ "/images/doors/luvr-oq.webp": {
+  "id": "luvr-oq",
+  "ratio": 0.4091,
+  "edge": "#c9c7c3",
+  "glass": true,
+  "crop": [
+   0.3131,
+   0.221,
+   0.686,
+   0.9047
+  ]
+ },
+ "/images/doors/remini-glass-2-oq.webp": {
+  "id": "remini-glass-2-oq",
+  "ratio": 0.5206,
+  "split": 0.5,
+  "edge": "#cecbc8",
+  "glass": true,
+  "crop": [
+   0.256,
+   0.1761,
+   0.744,
+   0.8791
+  ]
+ },
+ "/images/doors/remini-glass-oq.webp": {
+  "id": "remini-glass-oq",
+  "ratio": 0.4975,
+  "split": 0.501,
+  "edge": "#cfcdcb",
+  "glass": true,
+  "crop": [
+   0.268,
+   0.1982,
+   0.7182,
+   0.8771
+  ]
+ },
+ "/images/doors/classic-1.webp": {
+  "id": "classic-1",
+  "ratio": 0.4191,
+  "edge": "#b9aea2",
+  "glass": false,
+  "crop": [
+   0.2983,
+   0.2079,
+   0.6989,
+   0.9247
+  ]
+ },
+ "/images/doors/elegant-venera-oq.webp": {
+  "id": "elegant-venera-oq",
+  "ratio": 0.4091,
+  "edge": "#cccac8",
+  "glass": false,
+  "crop": [
+   0.3135,
+   0.2211,
+   0.6865,
+   0.9047
+  ]
+ },
+ "/images/doors/elegant-venera-orex.webp": {
+  "id": "elegant-venera-orex",
+  "ratio": 0.4215,
+  "edge": "#673c23",
+  "glass": false,
+  "crop": [
+   0.2938,
+   0.2078,
+   0.6854,
+   0.9047
+  ]
+ },
+ "/images/doors/knyaz-gold-2.webp": {
+  "id": "knyaz-gold-2",
+  "ratio": 0.422,
+  "edge": "#c9bfae",
+  "glass": false,
+  "crop": [
+   0.3177,
+   0.2624,
+   0.6814,
+   0.9088
+  ]
+ },
+ "/images/doors/knyaz-oq.webp": {
+  "id": "knyaz-oq",
+  "ratio": 0.4075,
+  "edge": "#cdcccc",
+  "glass": false,
+  "crop": [
+   0.3029,
+   0.1878,
+   0.6924,
+   0.9047
+  ]
+ },
+ "/images/doors/knyaz-orex.webp": {
+  "id": "knyaz-orex",
+  "ratio": 0.3992,
+  "edge": "#683c22",
+  "glass": false,
+  "crop": [
+   0.3066,
+   0.1865,
+   0.6915,
+   0.9095
+  ]
+ },
+ "/images/doors/luvr-2-pushti-jigarang.webp": {
+  "id": "luvr-2-pushti-jigarang",
+  "ratio": 0.5988,
+  "split": 0.4928,
+  "edge": "#a08a77",
+  "glass": true,
+  "crop": [
+   0.2127,
+   0.1865,
+   0.7845,
+   0.9026
+  ]
+ },
+ "/images/doors/luvr-2-warm-grey.webp": {
+  "id": "luvr-2-warm-grey",
+  "ratio": 0.6233,
+  "split": 0.477,
+  "edge": "#9b8c7d",
+  "glass": true,
+  "crop": [
+   0.209,
+   0.1809,
+   0.8094,
+   0.9033
+  ]
+ },
+ "/images/doors/luvr-3-oq.webp": {
+  "id": "luvr-3-oq",
+  "ratio": 0.3908,
+  "edge": "#c9c8c8",
+  "glass": true,
+  "crop": [
+   0.3085,
+   0.1878,
+   0.6906,
+   0.9213
+  ]
+ },
+ "/images/doors/luvr-3-pushti-jigarang.webp": {
+  "id": "luvr-3-pushti-jigarang",
+  "ratio": 0.3904,
+  "edge": "#897058",
+  "glass": true,
+  "crop": [
+   0.3112,
+   0.1885,
+   0.6869,
+   0.9102
+  ]
+ },
+ "/images/doors/luvr-3-warm-grey.webp": {
+  "id": "luvr-3-warm-grey",
+  "ratio": 0.3805,
+  "edge": "#968575",
+  "glass": true,
+  "crop": [
+   0.314,
+   0.1865,
+   0.6851,
+   0.9178
+  ]
+ },
+ "/images/doors/luvr-warm-grey.webp": {
+  "id": "luvr-warm-grey",
+  "ratio": 0.4051,
+  "edge": "#9a8776",
+  "glass": true,
+  "crop": [
+   0.3149,
+   0.2238,
+   0.6842,
+   0.9075
+  ]
+ },
+ "/images/doors/modena-oq.webp": {
+  "id": "modena-oq",
+  "ratio": 0.4328,
+  "edge": "#cbc8c7",
+  "glass": false,
+  "crop": [
+   0.3,
+   0.2203,
+   0.6927,
+   0.9008
+  ]
+ },
+ "/images/doors/modena-orex.webp": {
+  "id": "modena-orex",
+  "ratio": 0.4568,
+  "edge": "#67422d",
+  "glass": false,
+  "crop": [
+   0.2792,
+   0.2219,
+   0.6927,
+   0.9008
+  ]
+ },
+ "/images/doors/remini-2-oq.webp": {
+  "id": "remini-2-oq",
+  "ratio": 0.4407,
+  "edge": "#cdcbc8",
+  "glass": false,
+  "crop": [
+   0.3011,
+   0.201,
+   0.698,
+   0.8764
+  ]
+ },
+ "/images/doors/remini-2-pushti-jigarang.webp": {
+  "id": "remini-2-pushti-jigarang",
+  "ratio": 0.4323,
+  "edge": "#9c8a79",
+  "glass": false,
+  "crop": [
+   0.3011,
+   0.1872,
+   0.698,
+   0.8757
+  ]
+ },
+ "/images/doors/remini-4-greige.webp": {
+  "id": "remini-4-greige",
+  "ratio": 0.4066,
+  "edge": "#a79e94",
+  "glass": false,
+  "crop": [
+   0.2947,
+   0.183,
+   0.6832,
+   0.8999
+  ]
+ },
+ "/images/doors/remini-4-oq.webp": {
+  "id": "remini-4-oq",
+  "ratio": 0.3868,
+  "edge": "#cecdcc",
+  "glass": false,
+  "crop": [
+   0.3158,
+   0.1892,
+   0.6823,
+   0.8999
+  ]
+ },
+ "/images/doors/remini-glass-2-pushti-jigarang.webp": {
+  "id": "remini-glass-2-pushti-jigarang",
+  "ratio": 0.5305,
+  "split": 0.5009,
+  "edge": "#9b8878",
+  "glass": true,
+  "crop": [
+   0.2551,
+   0.1865,
+   0.744,
+   0.8778
+  ]
+ },
+ "/images/doors/remini-glass-2-warm-grey.webp": {
+  "id": "remini-glass-2-warm-grey",
+  "ratio": 0.5222,
+  "split": 0.5,
+  "edge": "#9a8370",
+  "glass": true,
+  "crop": [
+   0.256,
+   0.1761,
+   0.744,
+   0.8771
+  ]
+ },
+ "/images/doors/remini-glass-3-oq.webp": {
+  "id": "remini-glass-3-oq",
+  "ratio": 0.6722,
+  "split": 0.4893,
+  "edge": "#ccc9c5",
+  "glass": true,
+  "crop": [
+   0.2422,
+   0.2935,
+   0.7597,
+   0.8709
+  ]
+ },
+ "/images/doors/remini-glass-greige.webp": {
+  "id": "remini-glass-greige",
+  "ratio": 0.5368,
+  "split": 0.4934,
+  "edge": "#aca599",
+  "glass": true,
+  "crop": [
+   0.2523,
+   0.192,
+   0.7431,
+   0.8778
+  ]
+ },
+ "/images/doors/remini-glass-oq-4.webp": {
+  "id": "remini-glass-oq-4",
+  "ratio": 0.6861,
+  "split": 0.4835,
+  "edge": "#ceccc9",
+  "glass": true,
+  "crop": [
+   0.2459,
+   0.2742,
+   0.7772,
+   0.855
+  ]
+ },
+ "/images/doors/remini-glass-oq-5.webp": {
+  "id": "remini-glass-oq-5",
+  "ratio": 0.3175,
+  "edge": "#cac4b3",
+  "glass": true,
+  "crop": [
+   0.3564,
+   0.2472,
+   0.64,
+   0.9171
+  ]
+ },
+ "/images/doors/remini-glass-oq-6.webp": {
+  "id": "remini-glass-oq-6",
+  "ratio": 0.5606,
+  "split": 0.3472,
+  "edge": "#ccc8bb",
+  "glass": true,
+  "crop": [
+   0.2689,
+   0.2797,
+   0.733,
+   0.9006
+  ]
+ },
+ "/images/doors/remini-glass-pushti-jigarang.webp": {
+  "id": "remini-glass-pushti-jigarang",
+  "ratio": 0.5289,
+  "split": 0.4952,
+  "edge": "#a18a74",
+  "glass": true,
+  "crop": [
+   0.2569,
+   0.1927,
+   0.7366,
+   0.8729
+  ]
+ },
+ "/images/doors/remini-glass-taupe-7.webp": {
+  "id": "remini-glass-taupe-7",
+  "ratio": 0.503,
+  "split": 0.4964,
+  "edge": "#886f57",
+  "glass": true,
+  "crop": [
+   0.3287,
+   0.2514,
+   0.7109,
+   0.8211
+  ]
+ },
+ "/images/doors/standart-7.webp": {
+  "id": "standart-7",
+  "ratio": 0.4062,
+  "edge": "#c0beba",
+  "glass": false,
+  "crop": [
+   0.3168,
+   0.2203,
+   0.6814,
+   0.8936
+  ]
+ },
+ "/images/doors/venera-gold.webp": {
+  "id": "venera-gold",
+  "ratio": 0.425,
+  "edge": "#c9c7bf",
+  "glass": false,
+  "crop": [
+   0.3115,
+   0.2367,
+   0.6833,
+   0.893
+  ]
+ },
+ "/images/doors/venera-oq.webp": {
+  "id": "venera-oq",
+  "ratio": 0.4286,
+  "edge": "#cdc9c1",
+  "glass": false,
+  "crop": [
+   0.3083,
+   0.2375,
+   0.6833,
+   0.8938
+  ]
+ },
+ "/images/doors/venera-orex.webp": {
+  "id": "venera-orex",
+  "ratio": 0.4332,
+  "edge": "#693e24",
+  "glass": false,
+  "crop": [
+   0.2958,
+   0.2211,
+   0.6844,
+   0.8938
+  ]
+ },
+ "/images/doors/verona-oq-2.webp": {
+  "id": "verona-oq-2",
+  "ratio": 0.3489,
+  "edge": "#cdc9c0",
+  "glass": false,
+  "crop": [
+   0.3545,
+   0.2541,
+   0.6565,
+   0.9033
+  ]
+ },
+ "/images/doors/verona-oq.webp": {
+  "id": "verona-oq",
+  "ratio": 0.4139,
+  "edge": "#cbc9c8",
+  "glass": false,
+  "crop": [
+   0.3115,
+   0.2227,
+   0.6844,
+   0.8984
+  ]
+ },
+ "/images/doors/verona-orex.webp": {
+  "id": "verona-orex",
+  "ratio": 0.4162,
+  "edge": "#623923",
+  "glass": false,
+  "crop": [
+   0.2927,
+   0.1992,
+   0.6833,
+   0.9031
+  ]
+ },
+ "/images/doors/versailles-oq-10.webp": {
+  "id": "versailles-oq-10",
+  "ratio": 0.366,
+  "edge": "#ccc8bb",
+  "glass": true,
+  "crop": [
+   0.3453,
+   0.2783,
+   0.6483,
+   0.8992
+  ]
+ },
+ "/images/doors/versailles-oq-11.webp": {
+  "id": "versailles-oq-11",
+  "ratio": 0.4613,
+  "split": 0.4247,
+  "edge": "#cdcbc9",
+  "glass": true,
+  "crop": [
+   0.3085,
+   0.2624,
+   0.6814,
+   0.8688
+  ]
+ },
+ "/images/doors/versailles-oq-12.webp": {
+  "id": "versailles-oq-12",
+  "ratio": 0.4232,
+  "edge": "#c7b49d",
+  "glass": true,
+  "crop": [
+   0.3361,
+   0.2521,
+   0.6657,
+   0.8363
+  ]
+ },
+ "/images/doors/versailles-oq-2.webp": {
+  "id": "versailles-oq-2",
+  "ratio": 0.6824,
+  "split": 0.5017,
+  "edge": "#c7b8aa",
+  "glass": true,
+  "crop": [
+   0.2385,
+   0.2804,
+   0.7726,
+   0.8674
+  ]
+ },
+ "/images/doors/versailles-oq-3.webp": {
+  "id": "versailles-oq-3",
+  "ratio": 0.5344,
+  "split": 0.297,
+  "edge": "#cac2b3",
+  "glass": true,
+  "crop": [
+   0.2661,
+   0.259,
+   0.7311,
+   0.9116
+  ]
+ },
+ "/images/doors/versailles-oq-4.webp": {
+  "id": "versailles-oq-4",
+  "ratio": 0.5746,
+  "split": 0.5039,
+  "edge": "#cbc8b9",
+  "glass": true,
+  "crop": [
+   0.2652,
+   0.2459,
+   0.7403,
+   0.866
+  ]
+ },
+ "/images/doors/versailles-oq-5.webp": {
+  "id": "versailles-oq-5",
+  "ratio": 0.521,
+  "split": 0.3417,
+  "edge": "#cac3b3",
+  "glass": true,
+  "crop": [
+   0.2643,
+   0.203,
+   0.744,
+   0.8936
+  ]
+ },
+ "/images/doors/versailles-oq-6.webp": {
+  "id": "versailles-oq-6",
+  "ratio": 0.6485,
+  "split": 0.4907,
+  "edge": "#cabba4",
+  "glass": true,
+  "crop": [
+   0.2063,
+   0.2003,
+   0.7974,
+   0.884
+  ]
+ },
+ "/images/doors/versailles-oq-7.webp": {
+  "id": "versailles-oq-7",
+  "ratio": 0.3801,
+  "edge": "#c8c2bd",
+  "glass": true,
+  "crop": [
+   0.3269,
+   0.2015,
+   0.6713,
+   0.8806
+  ]
+ },
+ "/images/doors/versailles-oq-9.webp": {
+  "id": "versailles-oq-9",
+  "ratio": 0.4985,
+  "split": 0.3402,
+  "edge": "#cdcbc9",
+  "glass": true,
+  "crop": [
+   0.2735,
+   0.221,
+   0.7201,
+   0.893
+  ]
+ },
+ "/images/doors/versailles-oq.webp": {
+  "id": "versailles-oq",
+  "ratio": 0.4006,
+  "edge": "#c7beb7",
+  "glass": true,
+  "crop": [
+   0.3306,
+   0.2528,
+   0.6722,
+   0.8923
+  ]
+ },
+ "/images/doors/versailles-sariq-8.webp": {
+  "id": "versailles-sariq-8",
+  "ratio": 0.376,
+  "edge": "#c8c3bd",
+  "glass": true,
+  "crop": [
+   0.3389,
+   0.221,
+   0.6713,
+   0.884
+  ]
+ },
+ "/images/doors/versal-oq-2.webp": {
+  "id": "versal-oq-2",
+  "ratio": 0.4636,
+  "split": 0.4255,
+  "edge": "#cccac7",
+  "glass": false,
+  "crop": [
+   0.3416,
+   0.3046,
+   0.6814,
+   0.8543
+  ]
+ },
+ "/images/doors/versal-oq.webp": {
+  "id": "versal-oq",
+  "ratio": 0.4287,
+  "edge": "#c9c7c2",
+  "glass": false,
+  "crop": [
+   0.3125,
+   0.2445,
+   0.6823,
+   0.8914
+  ]
+ },
+ "/images/doors/versal-orex.webp": {
+  "id": "versal-orex",
+  "ratio": 0.4482,
+  "edge": "#663d24",
+  "glass": false,
+  "crop": [
+   0.2948,
+   0.2445,
+   0.6865,
+   0.9
+  ]
+ },
+ "/images/tubo/model-101.webp": {
+  "id": "model-101",
+  "ratio": 0.4022,
+  "edge": "#c4c3c2",
+  "glass": false,
+  "crop": [
+   0.3204,
+   0.1019,
+   0.7256,
+   0.8554
+  ]
+ },
+ "/images/tubo/model-102.webp": {
+  "id": "model-102",
+  "ratio": 0.4096,
+  "edge": "#bfbfbf",
+  "glass": true,
+  "crop": [
+   0.3315,
+   0.1047,
+   0.7403,
+   0.8512
+  ]
+ },
+ "/images/tubo/model-103.webp": {
+  "id": "model-103",
+  "ratio": 0.4011,
+  "edge": "#c4c4c4",
+  "glass": false,
+  "crop": [
+   0.326,
+   0.1061,
+   0.7293,
+   0.8581
+  ]
+ },
+ "/images/tubo/model-104.webp": {
+  "id": "model-104",
+  "ratio": 0.4137,
+  "edge": "#c1c0be",
+  "glass": true,
+  "crop": [
+   0.3333,
+   0.1033,
+   0.744,
+   0.8457
+  ]
+ },
+ "/images/tubo/model-105.webp": {
+  "id": "model-105",
+  "ratio": 0.4056,
+  "edge": "#cbcbca",
+  "glass": false,
+  "crop": [
+   0.2705,
+   0.1146,
+   0.7236,
+   0.8594
+  ]
+ },
+ "/images/tubo/model-106.webp": {
+  "id": "model-106",
+  "ratio": 0.4051,
+  "edge": "#c7c5c1",
+  "glass": true,
+  "crop": [
+   0.2725,
+   0.1152,
+   0.7246,
+   0.8594
+  ]
+ },
+ "/images/tubo/model-107.webp": {
+  "id": "model-107",
+  "ratio": 0.4132,
+  "edge": "#726150",
+  "glass": false,
+  "crop": [
+   0.2695,
+   0.1139,
+   0.7295,
+   0.8561
+  ]
+ },
+ "/images/tubo/model-108.webp": {
+  "id": "model-108",
+  "ratio": 0.4147,
+  "edge": "#c8c7c2",
+  "glass": false,
+  "crop": [
+   0.2832,
+   0.1517,
+   0.708,
+   0.8346
+  ]
+ },
+ "/images/tubo/model-109.webp": {
+  "id": "model-109",
+  "ratio": 0.4047,
+  "edge": "#c8c8c7",
+  "glass": false,
+  "crop": [
+   0.2842,
+   0.1549,
+   0.709,
+   0.8548
+  ]
+ },
+ "/images/tubo/model-110.webp": {
+  "id": "model-110",
+  "ratio": 0.4054,
+  "edge": "#9e9c99",
+  "glass": false,
+  "crop": [
+   0.2793,
+   0.1335,
+   0.75,
+   0.9076
+  ]
+ },
+ "/images/tubo/model-111.webp": {
+  "id": "model-111",
+  "ratio": 0.4003,
+  "edge": "#bfbdbb",
+  "glass": true,
+  "crop": [
+   0.2744,
+   0.1348,
+   0.7236,
+   0.8828
+  ]
+ },
+ "/images/tubo/model-112.webp": {
+  "id": "model-112",
+  "ratio": 0.4264,
+  "edge": "#c1bfbe",
+  "glass": true,
+  "crop": [
+   0.2793,
+   0.1576,
+   0.7119,
+   0.834
+  ]
+ },
+ "/images/tubo/model-113.webp": {
+  "id": "model-113",
+  "ratio": 0.4325,
+  "edge": "#685848",
+  "glass": false,
+  "crop": [
+   0.2744,
+   0.1543,
+   0.7217,
+   0.8438
+  ]
+ },
+ "/images/tubo/model-114.webp": {
+  "id": "model-114",
+  "ratio": 0.4087,
+  "edge": "#c2bfbc",
+  "glass": true,
+  "crop": [
+   0.2832,
+   0.1536,
+   0.7139,
+   0.8561
+  ]
+ },
+ "/images/tubo/model-115.webp": {
+  "id": "model-115",
+  "ratio": 0.4374,
+  "edge": "#71757b",
+  "glass": false,
+  "crop": [
+   0.2686,
+   0.1458,
+   0.7188,
+   0.832
+  ]
+ }
+}
