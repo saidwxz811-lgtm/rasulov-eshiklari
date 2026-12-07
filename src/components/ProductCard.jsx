@@ -11,20 +11,21 @@ export default function ProductCard({ product, index = 0, topRank = 0 }) {
     <div
       data-reveal="scale" data-tilt
       style={{ animationDelay: `${(index % 6) * 70}ms` }}
-      className="product-card group relative flex flex-col overflow-hidden rounded-[24px] border border-stone-200 bg-white shadow-[0_18px_48px_-30px_rgba(17,17,17,0.4)] transition-all duration-500 ease-out hover:-translate-y-1 hover:shadow-[0_22px_52px_-28px_rgba(17,17,17,0.52)]"
+      className="product-card group relative flex flex-col overflow-hidden rounded-[24px] border border-stone-200 bg-white shadow-[0_18px_48px_-30px_rgba(17,17,17,0.4)] transition-[transform,box-shadow] duration-500 ease-out hover:-translate-y-1 hover:shadow-[0_22px_52px_-28px_rgba(17,17,17,0.52)]"
     >
       <Link to={`/mahsulot/${product.id}`} className={`relative block overflow-hidden ${['eshiklar', 'boshqa-eshiklar'].includes(product.category) ? 'aspect-[3/4] bg-[#f3efe9]' : 'aspect-[5/4] bg-[#efe9e1]'}`}>
         <img
           src={product.image}
           alt={localizedProduct.name}
           loading="lazy"
+          decoding="async"
           onError={(event) => { event.currentTarget.src = '/images/hero.jpg' }}
-          className={`h-full w-full transition-all duration-500 ease-out group-hover:scale-[1.015] ${['eshiklar', 'boshqa-eshiklar'].includes(product.category) ? 'object-contain' : 'object-cover'}`}
+          className={`h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.015] ${['eshiklar', 'boshqa-eshiklar'].includes(product.category) ? 'object-contain' : 'object-cover'}`}
         />
 
         {topRank > 0 && (
           <span
-            className="absolute left-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-[#40362E]/80 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#E0BC68] shadow-sm backdrop-blur-md transition-all duration-300 ease-in-out group-hover:bg-[#40362E]/90"
+            className="absolute left-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-[#40362E]/90 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#E0BC68] shadow-sm transition-colors duration-300 ease-in-out group-hover:bg-[#40362E]"
             aria-label={`${String(topRank).padStart(2, '0')} / TOP MODEL`}
           >
             <span>{String(topRank).padStart(2, '0')}</span>
@@ -33,7 +34,7 @@ export default function ProductCard({ product, index = 0, topRank = 0 }) {
           </span>
         )}
 
-        <div className="absolute bottom-3 right-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-black/35 text-white opacity-0 transition-all duration-300 group-hover:opacity-100 backdrop-blur-sm">
+        <div className="absolute bottom-3 right-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-black/45 text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100">
           <ArrowUpRight size={16} />
         </div>
       </Link>

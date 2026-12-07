@@ -21,7 +21,7 @@ export default function About() {
       <div className="container-px py-16 md:py-24 grid lg:grid-cols-2 gap-12 items-center">
         <div data-reveal="scale" className="relative order-2 lg:order-1">
           <div className="aspect-[4/3] rounded-2xl overflow-hidden">
-            <img src="/images/about.jpg" alt="Rasulov GI ustaxonasi" className="h-full w-full object-cover" loading="lazy" />
+            <img src="/images/about.webp" alt="Rasulov GI ustaxonasi" className="h-full w-full object-cover" loading="lazy" />
           </div>
           <div className="absolute -bottom-6 -right-4 md:-right-8 bg-charcoal rounded-2xl px-6 py-5 md:px-8 md:py-6 shadow-xl">
             <div className="flex gap-6 md:gap-8">
