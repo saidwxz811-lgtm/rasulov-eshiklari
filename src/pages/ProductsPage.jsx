@@ -129,7 +129,7 @@ export default function ProductsPage() {
           </section>
         )}
 
-        <div className="relative mt-6 grid gap-6 pb-16 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="relative mt-6 grid grid-cols-2 gap-3 pb-16 sm:gap-6 lg:grid-cols-3">
           {filtered.map((p, i) => (
             <ProductCard key={p.id} product={p} index={i} topRank={i < 3 ? i + 1 : 0} />
           ))}
