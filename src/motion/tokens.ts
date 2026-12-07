@@ -18,6 +18,7 @@ export const DOOR_MOTION = {
   openAngle: 82, // degrees: the leaf stops short of the wall, still in view
   pivotAngle: 90,
   handleNudge: 0.9, // degrees the leaf gives when the latch releases
+  leverPress: 28, // degrees the lever is pressed down before the door opens
   dollyFrom: 0.6, // metres further back at the start of the cover
   fovFrom: 45,
   fovTo: 60,

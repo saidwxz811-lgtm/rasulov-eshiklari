@@ -12,7 +12,7 @@
 //      catch the 3D lights (flat on glass);
 //   4. mask map: R = glass, G = roughness, B = metalness (brass and gold
 //      details are metallic, black handles semi-metallic).
-// Output: public/images/door-fx/<name>{,-n,-m}.webp and
+// Output: public/images/doors/maps/<name>{,-n,-m}.webp and
 // src/components/doorFx.manifest.json (leaf ratio, seam, edge colour).
 //
 // Set DOOR_FX_DEBUG=<dir> to also write the snapped boxes and glass masks
@@ -26,7 +26,7 @@ const config = JSON.parse(readFileSync(join(ROOT, 'scripts/door-fx/leaves.json')
 const glassRects = config._glass
 const glassOptions = config._glassOptions
 const glassMasks = new Map() // key -> { mask, w, h }, reused by colour variants
-const OUT_DIR = join(ROOT, 'public/images/door-fx')
+const OUT_DIR = join(ROOT, 'public/images/doors/maps')
 const MANIFEST = join(ROOT, 'src/components/doorFx.manifest.json')
 const DEBUG = process.env.DOOR_FX_DEBUG
 const ALBEDO_H = 1024
@@ -451,21 +451,16 @@ for (const key of keys) {
   process.stdout.write(`${key} ${JSON.stringify(manifest[`/images/${key}`])}\n`)
 }
 
-// Room textures (CC0, Poly Haven): plaster wall and herringbone parquet.
-const envSrc = process.env.DOOR_FX_ENV_SRC
-if (envSrc) {
-  const env = join(OUT_DIR, 'env')
-  mkdirSync(env, { recursive: true })
-  const jobs = [
-    ['beige_wall_001_diff_1k.jpg', 'wall.webp', 512, 80],
-    ['beige_wall_001_nor_gl_1k.jpg', 'wall-n.webp', 512, 85],
-    ['herringbone_parquet_diff_1k.jpg', 'floor.webp', 1024, 80],
-    ['herringbone_parquet_nor_gl_1k.jpg', 'floor-n.webp', 512, 85],
-    ['herringbone_parquet_rough_1k.jpg', 'floor-r.webp', 512, 80],
-  ]
-  for (const [from, to, size, quality] of jobs) {
-    await sharp(join(envSrc, from)).resize(size, size).webp({ quality }).toFile(join(env, to))
+if (!only) {
+  // Keep the handles found by find-handles.mjs (run it after this script).
+  let previous = {}
+  try {
+    previous = JSON.parse(readFileSync(MANIFEST, 'utf8'))
+  } catch {
+    // first run
   }
+  for (const [image, entry] of Object.entries(manifest)) {
+    if (previous[image]?.handles) Object.assign(entry, { handles: previous[image].handles, handleShape: previous[image].handleShape })
+  }
+  writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 1)}\n`)
 }
-
-if (!only) writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 1)}\n`)

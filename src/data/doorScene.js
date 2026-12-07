@@ -26,8 +26,9 @@ export function defaultVariantIndex(product) {
  * - A list page shows its own main door (PAGE_DOORS); any other page, and a
  *   product without a door (furniture), shows the shop's signature door.
  *
- * Returns { id, image, handleSide, leaves }: `image` is the product photo,
- * which the 3D stage maps to its processed leaf textures.
+ * Returns { id, image, handleSide, leaves, handleStyle, handleUV, panels }:
+ * `image` is the product photo, which the 3D stage maps to its processed
+ * leaf textures; the handle fields place the 3D handle over the drawn one.
  */
 export function doorForPath(pathname) {
   const productId = pathname.startsWith('/mahsulot/') ? decodeURIComponent(pathname.slice('/mahsulot/'.length)) : null
@@ -39,6 +40,9 @@ export function doorForPath(pathname) {
     image: variant?.image ?? product.image,
     handleSide: product.handleSide,
     leaves: product.leaves ?? 1,
+    handleStyle: variant?.handleStyle ?? product.handleStyle,
+    handleUV: variant?.handleUV ?? product.handleUV,
+    panels: variant?.panels ?? product.panels,
     fallback: product.image, // if this colour has no processed photo
   }
 }
@@ -55,6 +59,9 @@ export function allDoorScenes() {
         image: variant.image,
         handleSide: product.handleSide,
         leaves: product.leaves ?? 1,
+        handleStyle: variant.handleStyle ?? product.handleStyle,
+        handleUV: variant.handleUV ?? (variant.image === product.image ? product.handleUV : undefined),
+        panels: variant.panels ?? (variant.image === product.image ? product.panels : undefined),
         fallback: product.image,
       })),
     )

@@ -1026,5 +1026,869 @@
   0.7275,
   0.13,
   0.833
- ]
+ ],
+ "_handleComment": "Handles drawn on the photos, where detection (scripts/door-fx/find-handles.mjs) got them wrong: measured by eye on a 0.01 grid of the processed leaf. Leaf fractions, y from the top: uv = lever axis (rosette centre), plate = rosette / back plate / key plate column, lever = [length, thickness], dir = 1 if the lever points right. _handleShape: rosette shape (square unless listed).",
+ "_handle": {
+  "doors/classic-1.webp": {
+   "handles": [
+    {
+     "uv": [
+      0.886,
+      0.5735
+     ],
+     "box": [
+      0.76,
+      0.561,
+      0.917,
+      0.626
+     ],
+     "plate": [
+      0.855,
+      0.561,
+      0.917,
+      0.626
+     ],
+     "lever": [
+      0.126,
+      0.008
+     ],
+     "dir": -1,
+     "style": "gold"
+    }
+   ]
+  },
+  "doors/knyaz-gold-2.webp": {
+   "handles": [
+    {
+     "uv": [
+      0.097,
+      0.543
+     ],
+     "box": [
+      0.0696,
+      0.4897,
+      0.215,
+      0.6244
+     ],
+     "plate": [
+      0.0696,
+      0.4897,
+      0.1246,
+      0.6244
+     ],
+     "lever": [
+      0.118,
+      0.011
+     ],
+     "dir": 1,
+     "style": "gold"
+    }
+   ]
+  },
+  "doors/knyaz-orex.webp": {
+   "handles": [
+    {
+     "uv": [
+      0.0625,
+      0.522
+     ],
+     "box": [
+      0.0286,
+      0.4788,
+      0.1895,
+      0.595
+     ],
+     "plate": [
+      0.0286,
+      0.4788,
+      0.0964,
+      0.595
+     ],
+     "lever": [
+      0.127,
+      0.01
+     ],
+     "dir": 1,
+     "style": "gold"
+    }
+   ]
+  },
+  "doors/luvr-2-pushti-jigarang.webp": {
+   "handles": [
+    {
+     "uv": [
+      0.5285,
+      0.608
+     ],
+     "box": [
+      0.514,
+      0.598,
+      0.607,
+      0.646
+     ],
+     "plate": [
+      0.514,
+      0.598,
+      0.543,
+      0.646
+     ],
+     "lever": [
+      0.0785,
+      0.006
+     ],
+     "dir": 1,
+     "style": "chrome"
+    }
+   ]
+  },
+  "doors/luvr-2-warm-grey.webp": {
+   "handles": [
+    {
+     "uv": [
+      0.51,
+      0.608
+     ],
+     "box": [
+      0.495,
+      0.5985,
+      0.5795,
+      0.6506
+     ],
+     "plate": [
+      0.495,
+      0.5985,
+      0.525,
+      0.6506
+     ],
+     "lever": [
+      0.0695,
+      0.006
+     ],
+     "dir": 1,
+     "style": "chrome"
+    }
+   ]
+  },
+  "doors/luvr-2-oq.webp": {
+   "handles": [
+    {
+     "uv": [
+      0.537,
+      0.6067
+     ],
+     "box": [
+      0.5247,
+      0.599,
+      0.618,
+      0.6372
+     ],
+     "plate": [
+      0.5247,
+      0.599,
+      0.5495,
+      0.6372
+     ],
+     "lever": [
+      0.081,
+      0.006
+     ],
+     "dir": 1,
+     "style": "chrome"
+    }
+   ]
+  },
+  "doors/remini-glass-oq-5.webp": {
+   "handles": [
+    {
+     "uv": [
+      0.057,
+      0.526
+     ],
+     "box": [
+      0.0224,
+      0.5155,
+      0.224,
+      0.5662
+     ],
+     "plate": [
+      0.0224,
+      0.5155,
+      0.092,
+      0.5662
+     ],
+     "lever": [
+      0.167,
+      0.0075
+     ],
+     "dir": 1,
+     "style": "black"
+    }
+   ]
+  },
+  "doors/remini-glass-oq-6.webp": {
+   "handles": [
+    {
+     "uv": [
+      0.401,
+      0.4995
+     ],
+     "box": [
+      0.3795,
+      0.4868,
+      0.5033,
+      0.557
+     ],
+     "plate": [
+      0.3795,
+      0.4868,
+      0.4224,
+      0.557
+     ],
+     "lever": [
+      0.1023,
+      0.01
+     ],
+     "dir": 1,
+     "style": "gold"
+    }
+   ]
+  },
+  "doors/remini-glass-pushti-jigarang.webp": {
+   "handles": [
+    {
+     "uv": [
+      0.5351,
+      0.6255
+     ],
+     "box": [
+      0.5185,
+      0.6143,
+      0.6181,
+      0.668
+     ],
+     "plate": [
+      0.5185,
+      0.6143,
+      0.5517,
+      0.668
+     ],
+     "lever": [
+      0.083,
+      0.007
+     ],
+     "dir": 1,
+     "style": "black"
+    }
+   ]
+  },
+  "doors/venera-gold.webp": {
+   "handles": [
+    {
+     "uv": [
+      0.0729,
+      0.505
+     ],
+     "box": [
+      0.0367,
+      0.4884,
+      0.2249,
+      0.5643
+     ],
+     "plate": [
+      0.0367,
+      0.4884,
+      0.109,
+      0.5643
+     ],
+     "lever": [
+      0.152,
+      0.0095
+     ],
+     "dir": 1,
+     "style": "black"
+    }
+   ]
+  },
+  "doors/versailles-oq-10.webp": {
+   "handles": [
+    {
+     "uv": [
+      0.0725,
+      0.5468
+     ],
+     "box": [
+      0.0377,
+      0.5353,
+      0.235,
+      0.605
+     ],
+     "plate": [
+      0.0377,
+      0.5353,
+      0.1073,
+      0.605
+     ],
+     "lever": [
+      0.1625,
+      0.0095
+     ],
+     "dir": 1,
+     "style": "gold"
+    }
+   ]
+  },
+  "doors/versailles-oq-11.webp": {
+   "handles": [
+    {
+     "uv": [
+      0.3751,
+      0.5289
+     ],
+     "box": [
+      0.3524,
+      0.4976,
+      0.4831,
+      0.5867
+     ],
+     "plate": [
+      0.3524,
+      0.4976,
+      0.3979,
+      0.5867
+     ],
+     "lever": [
+      0.108,
+      0.008
+     ],
+     "dir": 1,
+     "style": "gold"
+    }
+   ]
+  },
+  "doors/versailles-oq-12.webp": {
+   "handles": [
+    {
+     "uv": [
+      0.061,
+      0.4871
+     ],
+     "box": [
+      0.0288,
+      0.4741,
+      0.1963,
+      0.5493
+     ],
+     "plate": [
+      0.0288,
+      0.4741,
+      0.0932,
+      0.5493
+     ],
+     "lever": [
+      0.1353,
+      0.011
+     ],
+     "dir": 1,
+     "style": "gold"
+    }
+   ]
+  },
+  "doors/versailles-oq-6.webp": {
+   "handles": [
+    {
+     "uv": [
+      0.4485,
+      0.5566
+     ],
+     "box": [
+      0.4322,
+      0.5369,
+      0.551,
+      0.6169
+     ],
+     "plate": [
+      0.4322,
+      0.5369,
+      0.4647,
+      0.6169
+     ],
+     "lever": [
+      0.1025,
+      0.006
+     ],
+     "dir": 1,
+     "style": "gold"
+    }
+   ]
+  },
+  "doors/versailles-oq-7.webp": {
+   "handles": [
+    {
+     "uv": [
+      0.0636,
+      0.5712
+     ],
+     "box": [
+      0.0288,
+      0.5571,
+      0.2031,
+      0.6226
+     ],
+     "plate": [
+      0.0288,
+      0.5571,
+      0.0984,
+      0.6226
+     ],
+     "lever": [
+      0.1395,
+      0.0085
+     ],
+     "dir": 1,
+     "style": "chrome"
+    }
+   ]
+  },
+  "doors/versailles-oq-9.webp": {
+   "handles": [
+    {
+     "uv": [
+      0.4055,
+      0.5643
+     ],
+     "box": [
+      0.3827,
+      0.5506,
+      0.515,
+      0.6096
+     ],
+     "plate": [
+      0.3827,
+      0.5506,
+      0.4283,
+      0.6096
+     ],
+     "lever": [
+      0.1095,
+      0.008
+     ],
+     "dir": 1,
+     "style": "gold"
+    }
+   ]
+  },
+  "doors/versal-oq-2.webp": {
+   "handles": [
+    {
+     "uv": [
+      0.37,
+      0.5368
+     ],
+     "box": [
+      0.3454,
+      0.5254,
+      0.4874,
+      0.5841
+     ],
+     "plate": [
+      0.3454,
+      0.5254,
+      0.3943,
+      0.5841
+     ],
+     "lever": [
+      0.1174,
+      0.0085
+     ],
+     "dir": 1,
+     "style": "gold"
+    }
+   ]
+  },
+  "tubo/model-102.webp": {
+   "handles": [
+    {
+     "uv": [
+      0.0552,
+      0.5371
+     ],
+     "box": [
+      0.0236,
+      0.5242,
+      0.2017,
+      0.5847
+     ],
+     "plate": [
+      0.0236,
+      0.5242,
+      0.0867,
+      0.5847
+     ],
+     "lever": [
+      0.1465,
+      0.008
+     ],
+     "dir": 1,
+     "style": "gold"
+    }
+   ]
+  },
+  "tubo/model-107.webp": {
+   "handles": [
+    {
+     "uv": [
+      0.0582,
+      0.5378
+     ],
+     "box": [
+      0.0275,
+      0.5246,
+      0.1893,
+      0.5803
+     ],
+     "plate": [
+      0.0275,
+      0.5246,
+      0.0889,
+      0.5803
+     ],
+     "lever": [
+      0.1311,
+      0.009
+     ],
+     "dir": 1,
+     "style": "black"
+    }
+   ]
+  },
+  "tubo/model-108.webp": {
+   "handles": [
+    {
+     "uv": [
+      0.056,
+      0.5285
+     ],
+     "box": [
+      0.0264,
+      0.5132,
+      0.1956,
+      0.5765
+     ],
+     "plate": [
+      0.0264,
+      0.5132,
+      0.0855,
+      0.5765
+     ],
+     "lever": [
+      0.1396,
+      0.0065
+     ],
+     "dir": 1,
+     "style": "chrome"
+    }
+   ]
+  },
+  "tubo/model-109.webp": {
+   "handles": [
+    {
+     "uv": [
+      0.0631,
+      0.5348
+     ],
+     "box": [
+      0.0298,
+      0.5219,
+      0.2077,
+      0.5889
+     ],
+     "plate": [
+      0.0298,
+      0.5219,
+      0.0964,
+      0.5889
+     ],
+     "lever": [
+      0.1446,
+      0.0075
+     ],
+     "dir": 1,
+     "style": "chrome"
+    }
+   ]
+  },
+  "tubo/model-110.webp": {
+   "handles": [
+    {
+     "uv": [
+      0.0588,
+      0.4973
+     ],
+     "box": [
+      0.0236,
+      0.4814,
+      0.2017,
+      0.543
+     ],
+     "plate": [
+      0.0236,
+      0.4814,
+      0.0941,
+      0.543
+     ],
+     "lever": [
+      0.1429,
+      0.011
+     ],
+     "dir": 1,
+     "style": "black"
+    }
+   ]
+  },
+  "tubo/model-111.webp": {
+   "handles": [
+    {
+     "uv": [
+      0.0591,
+      0.542
+     ],
+     "box": [
+      0.0304,
+      0.5292,
+      0.2014,
+      0.5913
+     ],
+     "plate": [
+      0.0304,
+      0.5292,
+      0.0878,
+      0.5913
+     ],
+     "lever": [
+      0.1423,
+      0.0087
+     ],
+     "dir": 1,
+     "style": "chrome"
+    }
+   ]
+  },
+  "tubo/model-112.webp": {
+   "handles": [
+    {
+     "uv": [
+      0.9293,
+      0.497
+     ],
+     "box": [
+      0.7773,
+      0.4841,
+      0.958,
+      0.5439
+     ],
+     "plate": [
+      0.9006,
+      0.4841,
+      0.958,
+      0.5439
+     ],
+     "lever": [
+      0.152,
+      0.011
+     ],
+     "dir": -1,
+     "style": "gold"
+    }
+   ]
+  },
+  "tubo/model-113.webp": {
+   "handles": [
+    {
+     "uv": [
+      0.0502,
+      0.53
+     ],
+     "box": [
+      0.0201,
+      0.5148,
+      0.1865,
+      0.5754
+     ],
+     "plate": [
+      0.0201,
+      0.5148,
+      0.0803,
+      0.5754
+     ],
+     "lever": [
+      0.1363,
+      0.011
+     ],
+     "dir": 1,
+     "style": "black"
+    }
+   ]
+  },
+  "tubo/model-115.webp": {
+   "handles": [
+    {
+     "uv": [
+      0.9328,
+      0.4722
+     ],
+     "box": [
+      0.797,
+      0.4583,
+      0.9649,
+      0.5265
+     ],
+     "plate": [
+      0.9006,
+      0.4583,
+      0.9649,
+      0.5265
+     ],
+     "lever": [
+      0.1358,
+      0.0085
+     ],
+     "dir": -1,
+     "style": "chrome"
+    }
+   ]
+  },
+  "doors/remini-glass-taupe-7.webp": {
+   "handles": [
+    {
+     "uv": [
+      0.457,
+      0.5737
+     ],
+     "box": [
+      0.345,
+      0.5609,
+      0.4805,
+      0.5866
+     ],
+     "plate": [
+      0.4335,
+      0.5609,
+      0.4805,
+      0.5866
+     ],
+     "lever": [
+      0.112,
+      0.008
+     ],
+     "dir": -1,
+     "style": "gold"
+    },
+    {
+     "uv": [
+      0.5429,
+      0.5737
+     ],
+     "box": [
+      0.5194,
+      0.5609,
+      0.6399,
+      0.5866
+     ],
+     "plate": [
+      0.5194,
+      0.5609,
+      0.5663,
+      0.5866
+     ],
+     "lever": [
+      0.097,
+      0.008
+     ],
+     "dir": 1,
+     "style": "gold"
+    }
+   ]
+  },
+  "doors/luvr-oq.webp": {
+   "handles": [
+    {
+     "uv": [
+      0.069,
+      0.5115
+     ],
+     "box": [
+      0.035,
+      0.497,
+      0.205,
+      0.5747
+     ],
+     "plate": [
+      0.035,
+      0.497,
+      0.103,
+      0.5747
+     ],
+     "lever": [
+      0.136,
+      0.0095
+     ],
+     "dir": 1,
+     "style": "black",
+     "key": {
+      "top": 0.5747,
+      "bottom": 0.6135,
+      "x": 0.066,
+      "width": 0.008
+     }
+    }
+   ]
+  }
+ },
+ "_handleShape": {
+  "remini-glass-oq-5": "round",
+  "remini-glass-oq-6": "round",
+  "remini-glass-taupe-7": "round",
+  "model-114": "round",
+  "verona-oq-2": "round",
+  "versailles-oq-5": "round",
+  "knyaz-oq": "plate",
+  "knyaz-orex": "plate",
+  "knyaz-gold-2": "plate",
+  "versailles-oq-11": "plate",
+  "versailles-oq-6": "plate",
+  "versal-orex": "round"
+ },
+ "_keyComment": "Keys left in the lock that find-handles.mjs misses (low contrast, or a key ring as wide as the plate), measured on a 0.01 grid: the key plate's bottom edge (top), the key's lowest point (bottom), its centre x and blade width, as leaf fractions.",
+ "_key": {
+  "doors/versal-orex.webp": {
+   "top": 0.5615,
+   "bottom": 0.5875,
+   "x": 0.098,
+   "width": 0.006
+  },
+  "tubo/model-101.webp": {
+   "top": 0.5847,
+   "bottom": 0.6115,
+   "x": 0.054,
+   "width": 0.008
+  },
+  "tubo/model-110.webp": {
+   "top": 0.5452,
+   "bottom": 0.5755,
+   "x": 0.0584,
+   "width": 0.012
+  },
+  "tubo/model-102.webp": {
+   "top": 0.5866,
+   "bottom": 0.6155,
+   "x": 0.052,
+   "width": 0.008
+  },
+  "tubo/model-104.webp": {
+   "top": 0.59,
+   "bottom": 0.6175,
+   "x": 0.0555,
+   "width": 0.008
+  }
+ }
 }
