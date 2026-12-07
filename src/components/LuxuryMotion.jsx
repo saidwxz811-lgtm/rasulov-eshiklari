@@ -1,29 +1,43 @@
-import { useEffect, useState } from 'react'
+// Full-screen brand curtains.
+// - LuxuryLoader: the opening intro, shown once on first load.
+// - RouteCurtain: covers the page, lets the next page mount out of sight,
+//   then lifts away. Only `transform` and `opacity` animate, so the GPU
+//   compositor runs the motion even while React renders the next page.
 
-export default function LuxuryMotion({ brand = 'RGI', replayKey = null }) {
-  const [loaded, setLoaded] = useState(false)
+const brandSubtitle = (brand) => (brand === 'ESHIKLAR OLAMI' ? 'DOOR COLLECTION' : 'INTERIOR OBJECTS')
 
-  useEffect(() => {
-    setLoaded(false)
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const timer = window.setTimeout(() => setLoaded(true), reduceMotion ? 0 : 950)
-    return () => {
-      window.clearTimeout(timer)
-    }
-  }, [replayKey])
-
+export function LuxuryLoader({ brand = 'RGI', completed = false, onExited }) {
   return (
-    <LuxuryLoader brand={brand} completed={loaded} />
+    <div
+      className={`luxury-loader ${completed ? 'is-complete' : ''}`}
+      aria-hidden="true"
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget && event.animationName === 'curtainLift') onExited?.()
+      }}
+    >
+      <div className="loader-ring" />
+      <div className="loader-mark"><span>{brand}</span><i /><small>{brandSubtitle(brand)}</small></div>
+      <div className="loader-progress"><span /></div>
+    </div>
   )
 }
 
-export function LuxuryLoader({ brand = 'RGI', completed = false }) {
+export function RouteCurtain({ brand = 'RGI', phase = 'idle', onCovered, onRevealed }) {
   return (
-    <div className={`luxury-loader ${completed ? 'is-complete' : ''}`} aria-hidden="true">
-      <div className="loader-ring" />
-      <div className="loader-mark"><span>{brand}</span><i /><small>{brand === 'ESHIKLAR OLAMI' ? 'DOOR COLLECTION' : 'INTERIOR OBJECTS'}</small></div>
-      <p></p>
-      <div className="loader-progress"><span /></div>
+    <div
+      className={`route-curtain is-${phase}`}
+      aria-hidden="true"
+      onAnimationEnd={(event) => {
+        if (event.target !== event.currentTarget) return
+        if (event.animationName === 'curtainCover') onCovered?.()
+        if (event.animationName === 'curtainLift') onRevealed?.()
+      }}
+    >
+      <div className="route-curtain__mark">
+        <span className={brand.length > 4 ? 'is-long' : ''}>{brand}</span>
+        <i />
+        <small>{brandSubtitle(brand)}</small>
+      </div>
     </div>
   )
 }

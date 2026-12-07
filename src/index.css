@@ -113,19 +113,35 @@ select:focus-visible {
 .scroll-progress span { display: block; height: 100%; width: 100%; transform: scaleX(var(--scroll-progress)); transform-origin: left; background: linear-gradient(90deg, #b98c52, #e0bf82); box-shadow: 0 0 14px rgba(203,167,106,.8); }
 .hero-stage > img { object-position: center calc(50% + var(--hero-parallax)); }
 
-/* The same RGI opening loader is replayed on every route change. */
-.route-page-enter { animation: routePageEnter .72s cubic-bezier(.16,1,.3,1) both; }
-.route-transition { position: fixed; z-index: 100; inset: 0; pointer-events: none; overflow: hidden; animation: routeLoaderExit 1.15s cubic-bezier(.77,0,.18,1) both; }
-.route-transition .luxury-loader { position: absolute; z-index: 0; }
+/* Route curtain: covers the old page, lifts off the new one (transform only). */
+.route-curtain { position: fixed; inset: 0; z-index: 90; display: grid; place-content: center; color: #f5f2ec; background: #171512; pointer-events: none; visibility: hidden; transform: translate3d(0, 100%, 0); contain: strict; }
+.route-curtain::before { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg, transparent, rgba(203,167,106,.85), transparent); }
+.route-curtain.is-cover { visibility: visible; pointer-events: auto; will-change: transform; animation: curtainCover .62s cubic-bezier(.76,0,.24,1) forwards; }
+.route-curtain.is-reveal { visibility: visible; will-change: transform; transform: translate3d(0, 0, 0); animation: curtainLift .78s cubic-bezier(.76,0,.24,1) .06s forwards; }
+.route-curtain__mark { display: flex; align-items: center; gap: 1rem; }
+.route-curtain__mark span { font-family: Manrope, sans-serif; font-size: clamp(3rem, 8vw, 6rem); font-weight: 800; line-height: .8; letter-spacing: -.07em; }
+.route-curtain__mark span.is-long { font-size: clamp(1.6rem, 5vw, 3.6rem); letter-spacing: -.035em; }
+.route-curtain__mark i { display: block; width: clamp(3rem, 10vw, 7rem); height: 1px; background: #cba76a; transform-origin: left; transform: scaleX(0); }
+.route-curtain__mark small { color: #cba76a; font-size: 9px; font-weight: 700; letter-spacing: .25em; white-space: nowrap; }
+.route-curtain__mark > * { opacity: 0; }
+.route-curtain.is-cover .route-curtain__mark > * { animation: curtainMarkIn .55s cubic-bezier(.16,1,.3,1) .22s forwards; }
+.route-curtain.is-cover .route-curtain__mark i { animation: curtainMarkIn .55s cubic-bezier(.16,1,.3,1) .22s forwards, loaderLine .6s cubic-bezier(.16,1,.3,1) .28s forwards; }
+.route-curtain.is-reveal .route-curtain__mark > * { opacity: 1; animation: curtainMarkOut .5s cubic-bezier(.76,0,.24,1) forwards; }
+.route-curtain.is-reveal .route-curtain__mark i { transform: scaleX(1); }
+
+/* New page drifts up slightly as the curtain lifts, for a parallax feel. */
+.route-page { animation: routePageEnter .95s cubic-bezier(.16,1,.3,1) .1s backwards; }
+html.is-curtained .route-page,
+html.is-curtained .reveal.in-view { animation-play-state: paused; }
 
 @keyframes routePageEnter {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { transform: translate3d(0, 48px, 0); }
+  to { transform: translate3d(0, 0, 0); }
 }
-@keyframes routeLoaderExit {
-  0%, 72% { opacity: 1; clip-path: inset(0 0 0 0); }
-  100% { opacity: 0; clip-path: inset(0 0 100% 0); visibility: hidden; }
-}
+@keyframes curtainCover { from { transform: translate3d(0, 100%, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes curtainLift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -100%, 0); } }
+@keyframes curtainMarkIn { from { opacity: 0; transform: translate3d(0, 24px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+@keyframes curtainMarkOut { from { opacity: 1; transform: translate3d(0, 0, 0); } to { opacity: 0; transform: translate3d(0, -36px, 0); } }
 
 /* Scroll entrance system: each layout item gets a distinct, restrained motion. */
 .reveal { opacity: 0; }
@@ -143,17 +159,16 @@ select:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .scroll-progress { display: none; }
-  .route-page-enter, .route-transition { animation: none !important; }
-  .route-transition { display: none; }
+  .route-page, .route-curtain { animation: none !important; }
   .reveal, .reveal-left, .reveal-right, .reveal-scale { opacity: 1; transform: none; filter: none; }
   .reveal-clip { clip-path: none; }
 }
 /* Cinematic opening and desktop interaction layer. */
-.luxury-loader { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; gap: 1.4rem; overflow: hidden; color: #f5f2ec; background: #171512; transition: clip-path 1.15s cubic-bezier(.77,0,.18,1), visibility 1.15s; }
+.luxury-loader { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; gap: 1.4rem; overflow: hidden; color: #f5f2ec; background: #171512; contain: strict; }
 .luxury-loader::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 11vw, rgba(203,167,106,.13) 11vw calc(11vw + 1px)); animation: loaderSweep 2.2s cubic-bezier(.77,0,.18,1) both; }
 .luxury-loader::after { content: ''; position: absolute; width: min(72vw, 34rem); aspect-ratio: 1; border: 1px solid rgba(203,167,106,.16); border-radius: 50%; transform: translate(23%, -12%); animation: loaderOrbit 8s ease-in-out infinite; }
-.luxury-loader.is-complete { clip-path: inset(0 0 100% 0); visibility: hidden; }
-.luxury-loader.is-complete .loader-mark { animation: loaderMarkExit .42s cubic-bezier(.77,0,.18,1) both; }
+.luxury-loader.is-complete { will-change: transform; animation: curtainLift .9s cubic-bezier(.76,0,.24,1) .1s forwards; }
+.luxury-loader.is-complete .loader-mark { animation: loaderMarkExit .5s cubic-bezier(.76,0,.24,1) both; }
 .tubo-wordmark, .tubo-footer-wordmark { color: #cba76a; font-family: Manrope, sans-serif; font-weight: 800; letter-spacing: .16em; }
 .tubo-wordmark { font-size: clamp(1rem, 4vw, 1.65rem); line-height: 1; letter-spacing: .1em; animation: tuboBrandReveal .8s cubic-bezier(.16,1,.3,1) both; }
 .tubo-footer-wordmark { font-size: 2rem; }
@@ -178,7 +193,7 @@ select:focus-visible {
 @keyframes loaderProgress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes loaderRing { from { opacity: 0; transform: translate(-18%, 8%) scale(.82); } to { opacity: 1; transform: translate(-18%, 8%) scale(1); } }
 @keyframes loaderOrbit { 0%, 100% { transform: translate(23%, -12%) rotate(0deg); } 50% { transform: translate(23%, -12%) rotate(18deg) scale(1.04); } }
-@keyframes loaderMarkExit { from { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } to { opacity: 0; transform: translateY(-18px) scale(.94); filter: blur(6px); } }
+@keyframes loaderMarkExit { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-36px); } }
 @keyframes tuboBrandReveal { from { opacity: 0; transform: translateX(-14px); letter-spacing: .42em; } to { opacity: 1; transform: translateX(0); letter-spacing: .16em; } }
 @keyframes topBadgeReveal { from { opacity: 0; transform: translateY(-8px) scale(.86); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
@@ -192,7 +207,7 @@ select:focus-visible {
 @keyframes statementGlow { 0%,100% { opacity: .4; } 50% { opacity: 1; } }
 @media (max-width: 767px) {
   .loader-mark { gap: .65rem; }
-  .route-transition { animation-duration: .9s; }
+  .route-curtain__mark { gap: .65rem; }
 }
   .loader-mark small { font-size: 7px; letter-spacing: .16em; }
 
