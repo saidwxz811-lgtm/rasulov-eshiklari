@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Navigate, Routes, Route, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
-import { DOOR_VARIANTS, LuxuryLoader, RouteDoors, pickDoorScene, preloadDoorPhotos } from './components/LuxuryMotion'
+import { DOOR_VARIANTS, LuxuryLoader, RouteDoors, pickDoorScene } from './components/LuxuryMotion'
 import StickyActionBar from './components/StickyActionBar'
 import ProductsPage from './pages/ProductsPage'
 import OtherDoorsPage from './pages/OtherDoorsPage'
@@ -60,8 +60,16 @@ export default function App() {
       const timer = window.setTimeout(() => {
         setDisplayLocation(latestLocation.current)
         window.scrollTo(0, 0)
-        // Give the new page two frames to mount and paint behind the door.
-        requestAnimationFrame(() => requestAnimationFrame(() => setPhase('reveal')))
+        // Give the new page two frames to mount and paint behind the door
+        // (with a timer as a backstop if frames are slow to arrive).
+        let started = false
+        const reveal = () => {
+          if (started) return
+          started = true
+          setPhase('reveal')
+        }
+        requestAnimationFrame(() => requestAnimationFrame(reveal))
+        window.setTimeout(reveal, 150)
       }, timing.cover)
       return () => window.clearTimeout(timer)
     }
@@ -75,10 +83,6 @@ export default function App() {
   useLayoutEffect(() => {
     document.documentElement.classList.toggle('is-curtained', covered)
   }, [covered])
-
-  useEffect(() => {
-    preloadDoorPhotos()
-  }, [])
 
   useEffect(() => {
     if (intro !== 'show') return
