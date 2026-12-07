@@ -12,6 +12,7 @@ export function useSEO({ title, description }) {
       }
       tag.setAttribute('content', description)
     }
-    window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' })
+    // Scrolling to the top on page change is done by App while the door
+    // covers the screen; doing it here forced a synchronous layout mid-animation.
   }, [title, description])
 }

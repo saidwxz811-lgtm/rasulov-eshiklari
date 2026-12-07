@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { startTransition, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Navigate, Routes, Route, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
-import { DOOR_VARIANTS, LuxuryLoader, RouteDoors, pickDoorScene } from './components/LuxuryMotion'
+import { LuxuryLoader, RouteDoors, pickDoorScene } from './components/LuxuryMotion'
+import { DOOR_TIMELINE } from './motion/tokens'
 import StickyActionBar from './components/StickyActionBar'
 import ProductsPage from './pages/ProductsPage'
 import OtherDoorsPage from './pages/OtherDoorsPage'
@@ -23,63 +24,99 @@ const isOtherDoorsPath = (pathname) => {
   return pathname === '/boshqa-eshiklar' || otherDoors.some((product) => product.id === detailId)
 }
 
+// Timer marks for the DOM side of the door timeline.
+const COVERED_AT = DOOR_TIMELINE.cover[1] // screen fully dark: swap the page
+const REVEAL_AT = DOOR_TIMELINE.reveal[0] // overlay starts to fade
+const DONE_AT = DOOR_TIMELINE.reveal[1]
+
 export default function App() {
   const location = useLocation()
-  // The page on screen. It lags behind `location` while the curtain closes,
-  // so the old page stays put until it is fully covered.
+  // The page on screen. It lags behind `location` while the door covers the
+  // screen, so the old page stays put until it is fully hidden.
   const [displayLocation, setDisplayLocation] = useState(location)
-  const [phase, setPhase] = useState('idle') // idle | cover | reveal
+  const [phase, setPhase] = useState('idle') // idle | cover | hold | reveal
   const [scene, setScene] = useState(null) // { variant, door }
+  const [run, setRun] = useState(0) // one per door transition
   const [intro, setIntro] = useState(() => (prefersReducedMotion() ? 'done' : 'show')) // show | exit | done
+  const [announcement, setAnnouncement] = useState('')
   const latestLocation = useRef(location)
   latestLocation.current = location
+  const pendingFocus = useRef(false)
+  const firstPath = useRef(true)
+
+  // Rendering the next page in a transition lets React split the work into
+  // small slices, so the door animation never waits on a long task.
+  const showPage = (loc) => startTransition(() => setDisplayLocation(loc))
 
   useEffect(() => {
     if (entryId(location) === entryId(displayLocation)) return
     const samePage = location.pathname === displayLocation.pathname
     if (samePage || intro !== 'done' || prefersReducedMotion()) {
-      // Filter / query changes and reduced-motion users swap instantly.
+      // Filters / query changes, the intro and reduced motion swap at once
+      // (reduced motion gets a short CSS crossfade instead of the door).
       setDisplayLocation(location)
-      if (!samePage) window.scrollTo(0, 0)
       return
     }
-    if (phase === 'cover') return // already closing; the latest location is used once covered
+    if (phase === 'cover') return // still closing; the latest location is used once covered
+    if (phase === 'hold') {
+      showPage(location) // screen is covered: go straight to the newest target
+      return
+    }
+    // idle, or a click while the last door is fading out: start a new door
     setScene((previous) => pickDoorScene(previous))
+    setRun((n) => n + 1)
     setPhase('cover')
-    // Re-checked whenever the phase settles, so a click that lands while a
-    // door is finishing still gets its own transition.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location, phase, intro])
 
-  // Phase timing is driven by timers matching the CSS durations, so a missed
-  // animationend (background tab, reduced motion) can never strand the door.
+  // Timers follow the shared timeline, so a missed frame or a background tab
+  // can never strand the overlay.
   useEffect(() => {
-    if (phase === 'idle') return
-    const timing = DOOR_VARIANTS[scene?.variant] ?? DOOR_VARIANTS.single
-    if (phase === 'cover') {
-      const timer = window.setTimeout(() => {
-        setDisplayLocation(latestLocation.current)
-        window.scrollTo(0, 0)
-        // Give the new page two frames to mount and paint behind the door
-        // (with a timer as a backstop if frames are slow to arrive).
-        let started = false
-        const reveal = () => {
-          if (started) return
-          started = true
-          setPhase('reveal')
-        }
-        requestAnimationFrame(() => requestAnimationFrame(reveal))
-        window.setTimeout(reveal, 150)
-      }, timing.cover)
-      return () => window.clearTimeout(timer)
+    if (phase === 'idle') return undefined
+    const steps = {
+      cover: [COVERED_AT, () => {
+        showPage(latestLocation.current)
+        setPhase('hold')
+      }],
+      hold: [REVEAL_AT - COVERED_AT, () => setPhase('reveal')],
+      reveal: [DONE_AT - REVEAL_AT, () => setPhase('idle')],
     }
-    const timer = window.setTimeout(() => setPhase('idle'), timing.reveal)
+    const [delay, next] = steps[phase]
+    const timer = window.setTimeout(next, delay)
     return () => window.clearTimeout(timer)
-  }, [phase, scene])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, run])
 
-  // Hold scroll-reveal animations while a curtain hides the page, so cards
-  // animate in as the page is uncovered instead of out of sight.
-  const covered = intro === 'show' || phase === 'cover'
+  // New page: back to the top before it is painted (it is still covered),
+  // and remember to move focus to its heading once it is visible.
+  useLayoutEffect(() => {
+    if (firstPath.current) {
+      firstPath.current = false
+      return
+    }
+    window.scrollTo(0, 0)
+    pendingFocus.current = true
+    // Decode the new page's first images while it is still covered, so they
+    // are not decoded in the frame where the overlay fades.
+    Array.from(document.querySelectorAll('.route-page img'))
+      .slice(0, 8)
+      .forEach((img) => img.decode?.().catch(() => {}))
+  }, [displayLocation.pathname])
+
+  useEffect(() => {
+    if (!pendingFocus.current || phase === 'cover' || phase === 'hold') return
+    pendingFocus.current = false
+    const heading = document.querySelector('.route-page h1') || document.querySelector('.route-page h2')
+    if (heading) {
+      heading.setAttribute('tabindex', '-1')
+      heading.focus({ preventScroll: true })
+    }
+    setAnnouncement((heading?.textContent || document.title).trim())
+  }, [phase, displayLocation.pathname])
+
+  // Hold entrance animations while the page is covered, so they play as it
+  // is uncovered instead of out of sight.
+  const covered = intro === 'show' || phase === 'cover' || phase === 'hold'
   useLayoutEffect(() => {
     document.documentElement.classList.toggle('is-curtained', covered)
   }, [covered])
@@ -110,7 +147,8 @@ export default function App() {
       </div>
       <Footer isOtherDoors={isOtherDoors} />
       <StickyActionBar />
-      <RouteDoors brand={curtainBrand} phase={phase} scene={scene} />
+      <RouteDoors brand={curtainBrand} phase={phase} scene={scene} run={run} enabled={intro === 'done'} />
+      <div className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</div>
       {intro !== 'done' && (
         <LuxuryLoader
           brand={isOtherDoors ? 'ESHIKLAR OLAMI' : 'RGI'}

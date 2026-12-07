@@ -24,19 +24,14 @@ const DOUBLE_DOORS = [
 ]
 const ALL_DOORS = [...SINGLE_DOORS, ...DOUBLE_DOORS]
 
-// Durations (ms) for each phase; the 3D stage stretches its timeline to fit.
-export const DOOR_VARIANTS = {
-  double: { cover: 820, reveal: 1650 },
-  single: { cover: 780, reveal: 1600 },
-  pivot: { cover: 860, reveal: 1650 },
-  slide: { cover: 820, reveal: 1600 },
-}
+// The four door styles; each transition picks one at random.
+const DOOR_STYLES = ['double', 'single', 'pivot', 'slide']
 
 const randomItem = (items) => items[Math.floor(Math.random() * items.length)]
 
 // Next door style (never the same twice in a row) plus a photo for it.
 export function pickDoorScene(previous) {
-  const variant = randomItem(Object.keys(DOOR_VARIANTS).filter((name) => name !== previous?.variant))
+  const variant = randomItem(DOOR_STYLES.filter((name) => name !== previous?.variant))
   const pool = variant === 'double' ? DOUBLE_DOORS : SINGLE_DOORS
   const choices = pool.filter((door) => door.src !== previous?.door?.src)
   return { variant, door: randomItem(choices.length ? choices : pool) }
@@ -58,57 +53,90 @@ export function LuxuryLoader({ brand = 'RGI', completed = false, onExited }) {
   )
 }
 
-export function RouteDoors({ brand = 'RGI', phase = 'idle', scene }) {
+const whenIdle = (fn, timeout) =>
+  'requestIdleCallback' in window
+    ? window.requestIdleCallback(fn, { timeout })
+    : window.setTimeout(fn, 200)
+const cancelIdle = (id) =>
+  'cancelIdleCallback' in window ? window.cancelIdleCallback(id) : window.clearTimeout(id)
+
+// Full-screen door transition. `run` changes once per transition; `phase`
+// (cover | hold | reveal | idle) drives the DOM layer and pointer blocking.
+export function RouteDoors({ brand = 'RGI', phase = 'idle', scene, run = 0, enabled = false }) {
   const hostRef = useRef(null)
   const canvasRef = useRef(null)
+  const floodRef = useRef(null)
   const stageRef = useRef(null)
   const [ready, setReady] = useState(false)
+  const [runMode, setRunMode] = useState('flat')
+  const [warming, setWarming] = useState(false)
 
-  // three.js loads after the intro, so it never slows the first paint.
+  // three.js loads after the intro, in idle time, and is warmed up (shaders
+  // compiled, textures uploaded) so even the first transition does not stall.
   useEffect(() => {
+    if (!enabled) return undefined
     let cancelled = false
-    const timer = window.setTimeout(() => {
+    let idle = whenIdle(() => {
       import('./doorStage.js')
         .then(({ createDoorStage }) => {
           if (cancelled) return
-          const stage = createDoorStage(canvasRef.current, hostRef.current, ALL_DOORS)
+          const stage = createDoorStage(canvasRef.current, hostRef.current, floodRef.current, ALL_DOORS)
           stageRef.current = stage
           if (import.meta.env.DEV) window.__doorStage = { stage, doors: { single: SINGLE_DOORS, double: DOUBLE_DOORS } }
-          window.setTimeout(() => {
+          idle = whenIdle(() => {
             if (cancelled) return
-            stage.warm(DOUBLE_DOORS[0])
-            setReady(true)
-          }, 400)
+            setWarming(true)
+            stage.warm({ double: DOUBLE_DOORS[0], single: SINGLE_DOORS[0] }, () => {
+              if (cancelled) return
+              setWarming(false)
+              setReady(true)
+            })
+          }, 1500)
         })
-        .catch(() => {}) // no WebGL: the flat fade below is used instead
+        .catch(() => {}) // no WebGL: the flat fade is used
     }, 2000)
     return () => {
       cancelled = true
-      window.clearTimeout(timer)
+      cancelIdle(idle)
       stageRef.current?.dispose()
       stageRef.current = null
+      setReady(false)
     }
-  }, [])
+  }, [enabled])
 
-  const variant = scene?.variant ?? 'single'
   useEffect(() => {
+    if (!run) return
     const stage = stageRef.current
-    if (!ready || !stage) return
-    if (phase === 'idle') stage.stop()
-    else stage.play(phase, scene, DOOR_VARIANTS[variant][phase])
-  }, [phase, scene, ready, variant])
+    if (ready && stage) {
+      stage.start(scene, Number.parseFloat(hostRef.current.style.opacity) || 0)
+      setRunMode('3d')
+    } else {
+      setRunMode('flat')
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [run])
 
+  useEffect(() => {
+    if (phase === 'idle') stageRef.current?.stop()
+  }, [phase])
+
+  // The canvas shows during a 3D run, or (invisibly) while warming up when idle.
+  const show3d = phase === 'idle' ? warming : runMode === '3d'
   return (
-    <div className={`door-fx is-${phase} ${ready ? 'is-3d' : 'is-flat'}`} aria-hidden="true">
+    <div className={`door-fx is-${phase} is-${show3d ? '3d' : 'flat'}${warming && phase === 'idle' ? ' is-warming' : ''}`} aria-hidden="true" data-stage={ready ? 'ready' : 'loading'}>
       <div ref={hostRef} className="door-fx__stage">
         <canvas ref={canvasRef} className="door-fx__canvas" />
+        <div className="door-fx__vignette" />
       </div>
-      {phase !== 'idle' && (
-        <div className="door-fx__brand">
-          <span className={brand.length > 4 ? 'is-long' : ''}>{brand}</span>
-          <small>{brandSubtitle(brand)}</small>
-        </div>
-      )}
+      {/* Always laid out (transparent when idle) so its web font is rasterised
+          ahead of time; first-time text raster stalled a frame. */}
+      <div className="door-fx__brand">
+        <span className={brand.length > 4 ? 'is-long' : ''}>{brand}</span>
+        <i />
+        <small>{brandSubtitle(brand)}</small>
+      </div>
+      {/* The light beyond the door; above the brand so it covers it. */}
+      <div ref={floodRef} className="door-fx__flood" />
     </div>
   )
 }
