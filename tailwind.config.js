@@ -14,6 +14,7 @@ export default {
         },
         bronze: {
           50: '#FAF6EF',
+          100: '#F1E6D2',
           300: '#CBA76A',
           400: '#B98C52',
           500: '#A8793E',
