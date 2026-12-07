@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Navigate, Routes, Route, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
-import { DOOR_VARIANTS, LuxuryLoader, RouteDoors, pickDoorVariant } from './components/LuxuryMotion'
+import { DOOR_VARIANTS, LuxuryLoader, RouteDoors, pickDoorScene, preloadDoorPhotos } from './components/LuxuryMotion'
 import StickyActionBar from './components/StickyActionBar'
 import ProductsPage from './pages/ProductsPage'
 import OtherDoorsPage from './pages/OtherDoorsPage'
@@ -29,7 +29,7 @@ export default function App() {
   // so the old page stays put until it is fully covered.
   const [displayLocation, setDisplayLocation] = useState(location)
   const [phase, setPhase] = useState('idle') // idle | cover | reveal
-  const [variant, setVariant] = useState('double')
+  const [scene, setScene] = useState(null) // { variant, door }
   const [intro, setIntro] = useState(() => (prefersReducedMotion() ? 'done' : 'show')) // show | exit | done
   const latestLocation = useRef(location)
   latestLocation.current = location
@@ -44,7 +44,7 @@ export default function App() {
       return
     }
     if (phase === 'cover') return // already closing; the latest location is used once covered
-    setVariant((previous) => pickDoorVariant(previous))
+    setScene((previous) => pickDoorScene(previous))
     setPhase('cover')
     // Re-checked whenever the phase settles, so a click that lands while a
     // door is finishing still gets its own transition.
@@ -55,7 +55,7 @@ export default function App() {
   // animationend (background tab, reduced motion) can never strand the door.
   useEffect(() => {
     if (phase === 'idle') return
-    const timing = DOOR_VARIANTS[variant]
+    const timing = DOOR_VARIANTS[scene?.variant] ?? DOOR_VARIANTS.single
     if (phase === 'cover') {
       const timer = window.setTimeout(() => {
         setDisplayLocation(latestLocation.current)
@@ -67,7 +67,7 @@ export default function App() {
     }
     const timer = window.setTimeout(() => setPhase('idle'), timing.reveal)
     return () => window.clearTimeout(timer)
-  }, [phase, variant])
+  }, [phase, scene])
 
   // Hold scroll-reveal animations while a curtain hides the page, so cards
   // animate in as the page is uncovered instead of out of sight.
@@ -75,6 +75,10 @@ export default function App() {
   useLayoutEffect(() => {
     document.documentElement.classList.toggle('is-curtained', covered)
   }, [covered])
+
+  useEffect(() => {
+    preloadDoorPhotos()
+  }, [])
 
   useEffect(() => {
     if (intro !== 'show') return
@@ -102,7 +106,7 @@ export default function App() {
       </div>
       <Footer isOtherDoors={isOtherDoors} />
       <StickyActionBar />
-      <RouteDoors brand={curtainBrand} phase={phase} variant={variant} />
+      <RouteDoors brand={curtainBrand} phase={phase} scene={scene} />
       {intro !== 'done' && (
         <LuxuryLoader
           brand={isOtherDoors ? 'ESHIKLAR OLAMI' : 'RGI'}
