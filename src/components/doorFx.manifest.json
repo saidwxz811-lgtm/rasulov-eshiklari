@@ -3,7 +3,7 @@
   "id": "luvr-2-oq",
   "ratio": 0.5886,
   "split": 0.5025,
-  "edge": "#ccc9c4",
+  "edge": "#dacec4",
   "glass": true,
   "crop": [
    0.2127,
@@ -46,7 +46,7 @@
  "/images/doors/luvr-oq.webp": {
   "id": "luvr-oq",
   "ratio": 0.4091,
-  "edge": "#c9c7c3",
+  "edge": "#cdc8c3",
   "glass": true,
   "crop": [
    0.3131,
@@ -90,7 +90,7 @@
   "id": "remini-glass-2-oq",
   "ratio": 0.5206,
   "split": 0.5,
-  "edge": "#cecbc8",
+  "edge": "#e1d5cb",
   "glass": true,
   "crop": [
    0.256,
@@ -128,7 +128,7 @@
   "id": "remini-glass-oq",
   "ratio": 0.4975,
   "split": 0.501,
-  "edge": "#cfcdcb",
+  "edge": "#e2ded7",
   "glass": true,
   "crop": [
    0.268,
@@ -202,7 +202,7 @@
  "/images/doors/elegant-venera-oq.webp": {
   "id": "elegant-venera-oq",
   "ratio": 0.4091,
-  "edge": "#cccac8",
+  "edge": "#d9d2cb",
   "glass": false,
   "crop": [
    0.3135,
@@ -288,7 +288,7 @@
  "/images/doors/knyaz-gold-2.webp": {
   "id": "knyaz-gold-2",
   "ratio": 0.422,
-  "edge": "#c9bfae",
+  "edge": "#cfbfae",
   "glass": false,
   "crop": [
    0.3177,
@@ -321,7 +321,7 @@
  "/images/doors/knyaz-oq.webp": {
   "id": "knyaz-oq",
   "ratio": 0.4075,
-  "edge": "#cdcccc",
+  "edge": "#dfdcdb",
   "glass": false,
   "crop": [
    0.3029,
@@ -473,7 +473,7 @@
  "/images/doors/luvr-3-oq.webp": {
   "id": "luvr-3-oq",
   "ratio": 0.3908,
-  "edge": "#c9c8c8",
+  "edge": "#cfccca",
   "glass": true,
   "crop": [
    0.3085,
@@ -645,7 +645,7 @@
  "/images/doors/modena-oq.webp": {
   "id": "modena-oq",
   "ratio": 0.4328,
-  "edge": "#cbc8c7",
+  "edge": "#d6ccc7",
   "glass": false,
   "crop": [
    0.3,
@@ -731,7 +731,7 @@
  "/images/doors/remini-2-oq.webp": {
   "id": "remini-2-oq",
   "ratio": 0.4407,
-  "edge": "#cdcbc8",
+  "edge": "#dfd5cc",
   "glass": false,
   "crop": [
    0.3011,
@@ -850,7 +850,7 @@
  "/images/doors/remini-4-oq.webp": {
   "id": "remini-4-oq",
   "ratio": 0.3868,
-  "edge": "#cecdcc",
+  "edge": "#e1dedb",
   "glass": false,
   "crop": [
    0.3158,
@@ -964,7 +964,7 @@
   "id": "remini-glass-3-oq",
   "ratio": 0.6722,
   "split": 0.4893,
-  "edge": "#ccc9c5",
+  "edge": "#dccfc5",
   "glass": true,
   "crop": [
    0.2422,
@@ -1036,7 +1036,7 @@
   "id": "remini-glass-oq-4",
   "ratio": 0.6861,
   "split": 0.4835,
-  "edge": "#ceccc9",
+  "edge": "#e1d9ce",
   "glass": true,
   "crop": [
    0.2459,
@@ -1069,7 +1069,7 @@
  "/images/doors/remini-glass-oq-5.webp": {
   "id": "remini-glass-oq-5",
   "ratio": 0.3175,
-  "edge": "#cac4b3",
+  "edge": "#d2c4b3",
   "glass": true,
   "crop": [
    0.3564,
@@ -1107,7 +1107,7 @@
   "id": "remini-glass-oq-6",
   "ratio": 0.5606,
   "split": 0.3472,
-  "edge": "#ccc8bb",
+  "edge": "#d9cabb",
   "glass": true,
   "crop": [
    0.2689,
@@ -1283,7 +1283,7 @@
  "/images/doors/venera-gold.webp": {
   "id": "venera-gold",
   "ratio": 0.425,
-  "edge": "#c9c7bf",
+  "edge": "#cfc7bf",
   "glass": false,
   "crop": [
    0.3115,
@@ -1326,7 +1326,7 @@
  "/images/doors/venera-oq.webp": {
   "id": "venera-oq",
   "ratio": 0.4286,
-  "edge": "#cdc9c1",
+  "edge": "#ddd0c1",
   "glass": false,
   "crop": [
    0.3083,
@@ -1412,7 +1412,7 @@
  "/images/doors/verona-oq-2.webp": {
   "id": "verona-oq-2",
   "ratio": 0.3489,
-  "edge": "#cdc9c0",
+  "edge": "#ddcfc0",
   "glass": false,
   "crop": [
    0.3545,
@@ -1455,7 +1455,7 @@
  "/images/doors/verona-oq.webp": {
   "id": "verona-oq",
   "ratio": 0.4139,
-  "edge": "#cbc9c8",
+  "edge": "#d7d0ca",
   "glass": false,
   "crop": [
    0.3115,
@@ -1541,7 +1541,7 @@
  "/images/doors/versailles-oq-10.webp": {
   "id": "versailles-oq-10",
   "ratio": 0.366,
-  "edge": "#ccc8bb",
+  "edge": "#d8ccbb",
   "glass": true,
   "crop": [
    0.3453,
@@ -1579,7 +1579,7 @@
   "id": "versailles-oq-11",
   "ratio": 0.4613,
   "split": 0.4247,
-  "edge": "#cdcbc9",
+  "edge": "#ddd5cd",
   "glass": true,
   "crop": [
    0.3085,
@@ -1688,7 +1688,7 @@
   "id": "versailles-oq-3",
   "ratio": 0.5344,
   "split": 0.297,
-  "edge": "#cac2b3",
+  "edge": "#d2c2b3",
   "glass": true,
   "crop": [
    0.2661,
@@ -1726,7 +1726,7 @@
   "id": "versailles-oq-4",
   "ratio": 0.5746,
   "split": 0.5039,
-  "edge": "#cbc8b9",
+  "edge": "#d7c9b9",
   "glass": true,
   "crop": [
    0.2652,
@@ -1764,7 +1764,7 @@
   "id": "versailles-oq-5",
   "ratio": 0.521,
   "split": 0.3417,
-  "edge": "#cac3b3",
+  "edge": "#d3c3b3",
   "glass": true,
   "crop": [
    0.2643,
@@ -1802,7 +1802,7 @@
   "id": "versailles-oq-6",
   "ratio": 0.6485,
   "split": 0.4907,
-  "edge": "#cabba4",
+  "edge": "#d2bba4",
   "glass": true,
   "crop": [
    0.2063,
@@ -1835,7 +1835,7 @@
  "/images/doors/versailles-oq-7.webp": {
   "id": "versailles-oq-7",
   "ratio": 0.3801,
-  "edge": "#c8c2bd",
+  "edge": "#cac2bd",
   "glass": true,
   "crop": [
    0.3269,
@@ -1873,7 +1873,7 @@
   "id": "versailles-oq-9",
   "ratio": 0.4985,
   "split": 0.3402,
-  "edge": "#cdcbc9",
+  "edge": "#ded5cf",
   "glass": true,
   "crop": [
    0.2735,
@@ -1959,7 +1959,7 @@
  "/images/doors/versailles-sariq-8.webp": {
   "id": "versailles-sariq-8",
   "ratio": 0.376,
-  "edge": "#c8c3bd",
+  "edge": "#cbc3bd",
   "glass": true,
   "crop": [
    0.3389,
@@ -1997,7 +1997,7 @@
   "id": "versal-oq-2",
   "ratio": 0.4636,
   "split": 0.4255,
-  "edge": "#cccac7",
+  "edge": "#dcd1c8",
   "glass": false,
   "crop": [
    0.3416,
@@ -2036,7 +2036,7 @@
  "/images/doors/versal-oq.webp": {
   "id": "versal-oq",
   "ratio": 0.4287,
-  "edge": "#c9c7c2",
+  "edge": "#d0c9c2",
   "glass": false,
   "crop": [
    0.3125,
@@ -2282,7 +2282,7 @@
  "/images/tubo/model-105.webp": {
   "id": "model-105",
   "ratio": 0.4056,
-  "edge": "#cbcbca",
+  "edge": "#d8d5d3",
   "glass": false,
   "crop": [
    0.2705,
@@ -2321,7 +2321,7 @@
  "/images/tubo/model-106.webp": {
   "id": "model-106",
   "ratio": 0.4051,
-  "edge": "#c7c5c1",
+  "edge": "#c8c5c1",
   "glass": true,
   "crop": [
    0.2725,
@@ -2407,7 +2407,7 @@
  "/images/tubo/model-108.webp": {
   "id": "model-108",
   "ratio": 0.4147,
-  "edge": "#c8c7c2",
+  "edge": "#c9c7c2",
   "glass": false,
   "crop": [
    0.2832,
@@ -2446,7 +2446,7 @@
  "/images/tubo/model-109.webp": {
   "id": "model-109",
   "ratio": 0.4047,
-  "edge": "#c8c8c7",
+  "edge": "#cccbc8",
   "glass": false,
   "crop": [
    0.2842,

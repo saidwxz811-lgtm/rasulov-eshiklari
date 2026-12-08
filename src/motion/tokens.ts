@@ -2,15 +2,24 @@
 // the door transition, the page entrance and the scroll reveals lives here.
 // CSS reads the same values through custom properties (applyMotionTokens).
 
-/** Door transition timeline, in ms from the click. */
+/**
+ * Door transition timeline, in ms from the click.
+ *
+ * The 3D canvas is only ever fully shown or hidden, never blended over a page:
+ * the page first fades to the wall colour (cover), the canvas switches on
+ * under that solid colour, and the door comes out of it (emerge). At the end
+ * the light beyond fills the screen (flood), the canvas switches off under
+ * it, and the flood fades into the new page (reveal).
+ */
 export const DOOR_TIMELINE = {
-  total: 1700,
-  cover: [0, 380], // dark layer fades in, camera starts a slow dolly-in
-  handle: [380, 520], // latch releases: a small nudge and a "click" shake
-  open: [520, 1150], // door swings inward with a spring settle, light spills out
-  push: [950, 1450], // camera walks through the threshold, FOV widens
-  flood: [1180, 1340], // the light beyond fills the screen with the page colour
-  reveal: [1300, 1700], // overlay fades, the new page staggers in
+  total: 1600,
+  cover: [0, 250], // the page fades to the wall colour: fully covered at 250
+  emerge: [250, 620], // the door comes out of that colour, the corners last
+  handle: [400, 540], // latch releases: the lever is pressed, a small nudge
+  open: [540, 1150], // door swings inward with a spring settle, light spills out
+  push: [930, 1300], // camera walks through the threshold, FOV widens
+  flood: [1110, 1260], // the light beyond fills the screen with the page colour
+  reveal: [1260, 1600], // the flood fades, the new page staggers in
 } as const
 
 /** Door geometry and camera values tied to the choreography. */

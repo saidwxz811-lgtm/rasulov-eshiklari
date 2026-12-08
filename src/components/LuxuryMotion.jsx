@@ -47,6 +47,8 @@ export function RouteDoors({ brand = 'RGI', phase = 'idle', scene, run = 0, enab
   const hostRef = useRef(null)
   const canvasRef = useRef(null)
   const floodRef = useRef(null)
+  const veilRef = useRef(null)
+  const irisRef = useRef(null)
   const stageRef = useRef(null)
   const [ready, setReady] = useState(false)
   const [runMode, setRunMode] = useState('flat')
@@ -61,7 +63,7 @@ export function RouteDoors({ brand = 'RGI', phase = 'idle', scene, run = 0, enab
       import('./doorStage.js')
         .then(({ createDoorStage }) => {
           if (cancelled) return
-          const stage = createDoorStage(canvasRef.current, hostRef.current, floodRef.current)
+          const stage = createDoorStage(canvasRef.current, hostRef.current, { flood: floodRef.current, veil: veilRef.current, iris: irisRef.current })
           stageRef.current = stage
           if (import.meta.env.DEV) window.__doorStage = { stage, doorForPath }
           idle = whenIdle(() => {
@@ -108,7 +110,10 @@ export function RouteDoors({ brand = 'RGI', phase = 'idle', scene, run = 0, enab
     if (!run) return
     const stage = stageRef.current
     if (ready && stage) {
-      stage.start(scene, Number.parseFloat(hostRef.current.style.opacity) || 0)
+      // A click while the last door is still fading out starts the new cover
+      // from what still covers the page.
+      const covering = Math.max(...[veilRef, floodRef].map((ref) => Number.parseFloat(ref.current.style.opacity) || 0))
+      stage.start(scene, covering)
       setRunMode('3d')
     } else {
       setRunMode('flat')
@@ -124,20 +129,21 @@ export function RouteDoors({ brand = 'RGI', phase = 'idle', scene, run = 0, enab
   const show3d = phase === 'idle' ? warming : runMode === '3d'
   return (
     <div className={`door-fx is-${phase} is-${show3d ? '3d' : 'flat'}${warming && phase === 'idle' ? ' is-warming' : ''}`} aria-hidden="true" data-stage={ready ? 'ready' : 'loading'}>
+      {/* The canvas is shown at opacity 0 or 1 only, never over the page:
+          the veil (a solid wall colour) covers the page first, then clears
+          off the door; the iris keeps the corners covered a moment longer. */}
       <div ref={hostRef} className="door-fx__stage">
         <canvas ref={canvasRef} className="door-fx__canvas" />
         <div className="door-fx__vignette" />
         <div className="door-fx__grain" />
       </div>
+      <div ref={veilRef} className="door-fx__veil" />
+      <div ref={irisRef} className="door-fx__iris" />
       {/* Always laid out (transparent when idle) so its web font is rasterised
           ahead of time; first-time text raster stalled a frame. */}
       <div className="door-fx__brand">
         {hasLogo(brand) ? (
-          // Navy logo on the lit 3D room, gold and white on the flat dark fade.
-          <div className="door-fx__logos">
-            <img className="door-fx__logo is-dark" src="/images/brand/rasulov-gi.svg" alt="" width="651" height="224" />
-            <img className="door-fx__logo is-light" src="/images/brand/rasulov-gi-light.svg" alt="" width="651" height="224" />
-          </div>
+          <img className="door-fx__logo" src="/images/brand/rasulov-gi.svg" alt="" width="651" height="224" />
         ) : (
           <span className={brand.length > 4 ? 'is-long' : ''}>{brand}</span>
         )}

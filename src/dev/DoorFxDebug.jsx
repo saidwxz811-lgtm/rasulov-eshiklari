@@ -12,6 +12,8 @@ export default function DoorFxDebug() {
   const hostRef = useRef(null)
   const canvasRef = useRef(null)
   const floodRef = useRef(null)
+  const veilRef = useRef(null)
+  const irisRef = useRef(null)
   const stageRef = useRef(null)
   const playRef = useRef(0)
   const [index, setIndex] = useState(0)
@@ -24,18 +26,21 @@ export default function DoorFxDebug() {
     const stage = stageRef.current
     if (!stage) return
     stage.renderAt(scenes[i], t)
-    if (!real) {
-      // Show the 3D frame itself, without the overlay's fade in and out.
-      hostRef.current.style.opacity = '1'
-      floodRef.current.style.opacity = t >= DOOR_TIMELINE.reveal[0] ? floodRef.current.style.opacity : '0'
-    }
+    if (!real) rawFrame(t)
+  }
+  // Show the 3D frame itself, without the veil, iris and flood over it.
+  const rawFrame = (t) => {
+    hostRef.current.style.opacity = '1'
+    veilRef.current.style.opacity = '0'
+    irisRef.current.style.opacity = '0'
+    if (t < DOOR_TIMELINE.reveal[0]) floodRef.current.style.opacity = '0'
   }
 
   useEffect(() => {
     let cancelled = false
     import('../components/doorStage.js').then(({ createDoorStage }) => {
       if (cancelled) return
-      const stage = createDoorStage(canvasRef.current, hostRef.current, floodRef.current)
+      const stage = createDoorStage(canvasRef.current, hostRef.current, { flood: floodRef.current, veil: veilRef.current, iris: irisRef.current })
       stageRef.current = stage
       stage.warm([scenes[0], scenes.find((s) => s.leaves === 2)], () => {
         if (cancelled) return
@@ -44,15 +49,15 @@ export default function DoorFxDebug() {
       window.__doorfx = {
         scenes,
         stage,
-        // Render scene `i` at `t` ms once its textures are loaded.
+        // Render scene `i` at `t` ms once its textures are loaded; `real`
+        // keeps the veil, iris and flood as the transition has them.
         async show(i, t, real = false) {
           stage.preload(scenes[i])
           for (let k = 0; k < 200 && !stage.isReady(scenes[i]); k += 1) await new Promise((r) => setTimeout(r, 25))
           stage.renderAt(scenes[i], t)
           await new Promise((r) => requestAnimationFrame(r))
           stage.renderAt(scenes[i], t)
-          if (!real) hostRef.current.style.opacity = '1'
-          if (!real && t < DOOR_TIMELINE.reveal[0]) floodRef.current.style.opacity = '0'
+          if (!real) rawFrame(t)
           return stage.isReady(scenes[i])
         },
       }
@@ -110,11 +115,13 @@ export default function DoorFxDebug() {
 
   const scene = scenes[index]
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 95, background: '#111' }}>
+    <div className="door-fx-debug" style={{ position: 'fixed', inset: 0, zIndex: 95, background: '#111' }}>
       <div ref={hostRef} className="door-fx__stage" style={{ opacity: 1 }}>
         <canvas ref={canvasRef} className="door-fx__canvas" />
         <div className="door-fx__vignette" />
       </div>
+      <div ref={veilRef} className="door-fx__veil" />
+      <div ref={irisRef} className="door-fx__iris" />
       <div ref={floodRef} className="door-fx__flood" />
       <div style={{ position: 'absolute', left: 12, right: 12, bottom: 12, display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', padding: '10px 14px', borderRadius: 12, background: 'rgba(0,0,0,.72)', color: '#f5f2ec', font: '13px/1.3 Manrope, sans-serif' }}>
         <select value={index} onChange={(e) => setIndex(Number(e.target.value))} disabled={playing} style={{ color: '#111', maxWidth: 320 }}>

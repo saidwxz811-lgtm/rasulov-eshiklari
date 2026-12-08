@@ -11,8 +11,10 @@
 //   3. normal map from the delit luminance, so panels, carving and the handle
 //      catch the 3D lights (flat on glass);
 //   4. mask map: R = glass, G = roughness, B = metalness (brass and gold
-//      details are metallic, black handles semi-metallic).
-// Output: public/images/doors/maps/<name>{,-n,-m}.webp and
+//      details are metallic, black handles semi-metallic), A = cavity (the
+//      hollows of carving and mouldings, darkened in the shader);
+//   5. for carved models (listed in _carving) a height map, displaced in 3D.
+// Output: public/images/doors/maps/<name>{,-n,-m,-h}.webp and
 // src/components/doorFx.manifest.json (leaf ratio, seam, edge colour).
 //
 // Set DOOR_FX_DEBUG=<dir> to also write the snapped boxes and glass masks
@@ -288,16 +290,21 @@ async function processDoor(key, entry) {
   const rgb = new Float32Array(n * 3)
   for (let i = 0; i < n * 3; i += 1) rgb[i] = crop[i] / 255
 
-  // Delight: divide out the large-scale lighting, roll off highlights.
+  // Delight: divide out the large-scale lighting only. Highlights get a soft
+  // shoulder high up, so the light and shade of carving and mouldings (the
+  // relief the photo shows) keep their contrast; a low shoulder flattened
+  // white carving into the paint.
   const lum = new Float32Array(n)
   for (let i = 0; i < n; i += 1) lum[i] = 0.299 * rgb[i * 3] + 0.587 * rgb[i * 3 + 1] + 0.114 * rgb[i * 3 + 2]
   const shade = blur(lum, w, h, w * 0.22)
   const meanShade = shade.reduce((s, v) => s + v, 0) / n
+  const delit = new Float32Array(n) // luminance after delighting, before the shoulder
   for (let i = 0; i < n; i += 1) {
     const gain = (meanShade / Math.max(0.04, shade[i])) ** 0.6
+    delit[i] = lum[i] * gain
     for (let c = 0; c < 3; c += 1) {
       let v = rgb[i * 3 + c] * gain
-      if (v > 0.78) v = 0.78 + (1 - Math.exp(-(v - 0.78) * 2.2)) * 0.13 // soft shoulder, tops out ~0.91
+      if (v > 0.88) v = 0.88 + (1 - Math.exp(-(v - 0.88) * 3)) * 0.1 // soft shoulder, tops out ~0.98
       rgb[i * 3 + c] = v
     }
   }
@@ -350,8 +357,12 @@ async function processDoor(key, entry) {
   }
   const frost = glassRects[key] ? (options.frost ?? 1) : 0
 
-  // Normal map from the delit luminance (before the glass is frosted).
-  const heightField = blur(Float32Array.from({ length: n }, (_, i) => 0.299 * rgb[i * 3] + 0.587 * rgb[i * 3 + 1] + 0.114 * rgb[i * 3 + 2]), w, h, 1.1)
+  // Height from the delit luminance (lit tops high, shaded hollows low),
+  // band-limited: broad brightness changes are no relief.
+  const fineLum = blur(delit, w, h, 1.1)
+  const broadLum = blur(delit, w, h, 28)
+  const heightField = Float32Array.from({ length: n }, (_, i) => fineLum[i] - 0.85 * broadLum[i])
+  // Normal map from that height (before the glass is frosted).
   const relief = (key.startsWith('tubo/') ? 2.2 : 3.2) * (w / 400)
   const normal = Buffer.alloc(n * 3)
   for (let y = 0; y < h; y += 1) {
@@ -386,8 +397,14 @@ async function processDoor(key, entry) {
     }
   }
 
-  // Mask map: R glass, G roughness, B metalness.
-  const maskMap = Buffer.alloc(n * 3)
+  // Cavity / ambient occlusion from the height: a point lower than its
+  // surroundings (the hollows of carving, the groove beside a moulding) is
+  // darkened in the shader; flat paint and glass stay at 1.
+  const around = blur(heightField, w, h, 5)
+  const cavity = Float32Array.from({ length: n }, (_, i) => clamp(1 - Math.max(0, around[i] - heightField[i]) * 3.2 * (1 - glass[i]), 0.35, 1))
+
+  // Mask map: R glass, G roughness, B metalness, A cavity.
+  const maskMap = Buffer.alloc(n * 4)
   for (let i = 0; i < n; i += 1) {
     const [hue, sat, val] = hsv(rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2])
     const g = glass[i]
@@ -402,17 +419,29 @@ async function processDoor(key, entry) {
     }
     rough = rough * (1 - g) + 0.12 * g
     metal *= 1 - g
-    maskMap[i * 3] = Math.round(g * 255)
-    maskMap[i * 3 + 1] = Math.round(rough * 255)
-    maskMap[i * 3 + 2] = Math.round(metal * 255)
+    maskMap[i * 4] = Math.round(g * 255)
+    maskMap[i * 4 + 1] = Math.round(rough * 255)
+    maskMap[i * 4 + 2] = Math.round(metal * 255)
+    maskMap[i * 4 + 3] = Math.round(cavity[i] * 255)
   }
 
   const name = basename(key, '.webp')
   const albedo = Buffer.from(rgb.map((v) => Math.round(clamp(v) * 255)))
-  const raw = (buf) => sharp(buf, { raw: { width: w, height: h, channels: 3 } })
+  const raw = (buf, channels = 3) => sharp(buf, { raw: { width: w, height: h, channels } })
   await raw(albedo).webp({ quality: 80 }).toFile(join(OUT_DIR, `${name}.webp`))
   await raw(normal).resize(w / 2, h / 2).webp({ quality: 88 }).toFile(join(OUT_DIR, `${name}-n.webp`))
-  await raw(maskMap).resize(w / 2, h / 2).webp({ quality: 88 }).toFile(join(OUT_DIR, `${name}-m.webp`))
+  await raw(maskMap, 4).resize(w / 2, h / 2).webp({ quality: 88, alphaQuality: 90 }).toFile(join(OUT_DIR, `${name}-m.webp`))
+
+  // Height map for displaced carving (listed in _carving): the band-passed
+  // delit luminance, 0.5 = the flat paint, lit tops up, hollows down.
+  if (config._carving?.includes(key)) {
+    const fine = blur(delit, w, h, 1.4)
+    const broad = blur(delit, w, h, 16)
+    const band = Float32Array.from({ length: n }, (_, i) => fine[i] - broad[i])
+    const spread = Math.sqrt(band.reduce((s, v) => s + v * v, 0) / n) || 1
+    const height = Buffer.from(band.map((v) => Math.round(clamp(0.5 + (v / spread) * 0.16) * 255)))
+    await sharp(height, { raw: { width: w, height: h, channels: 1 } }).webp({ quality: 90 }).toFile(join(OUT_DIR, `${name}-h.webp`))
+  }
 
   if (DEBUG) {
     const px = (v, s) => Math.round(v * s)

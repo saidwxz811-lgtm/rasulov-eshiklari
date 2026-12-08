@@ -30,6 +30,7 @@ const isOtherDoorsPath = (pathname) => {
 
 // Timer marks for the DOM side of the door timeline.
 const COVERED_AT = DOOR_TIMELINE.cover[1] // screen fully dark: swap the page
+const FLOOD_AT = DOOR_TIMELINE.flood[0] // the light beyond fills the doorway
 const REVEAL_AT = DOOR_TIMELINE.reveal[0] // overlay starts to fade
 const DONE_AT = DOOR_TIMELINE.reveal[1]
 
@@ -41,6 +42,7 @@ export default function App() {
   const [phase, setPhase] = useState('idle') // idle | cover | hold | reveal
   const [scene, setScene] = useState(null) // the door shown: see doorForPath
   const [run, setRun] = useState(0) // one per door transition
+  const [unpainted, setUnpainted] = useState(false) // see is-door-hold below
   const [intro, setIntro] = useState(() => (prefersReducedMotion() ? 'done' : 'show')) // show | exit | done
   const [announcement, setAnnouncement] = useState('')
   const latestLocation = useRef(location)
@@ -79,6 +81,7 @@ export default function App() {
     if (phase === 'idle') return undefined
     const steps = {
       cover: [COVERED_AT, () => {
+        setUnpainted(true)
         showPage(latestLocation.current)
         setPhase('hold')
       }],
@@ -124,6 +127,18 @@ export default function App() {
   useLayoutEffect(() => {
     document.documentElement.classList.toggle('is-curtained', covered)
   }, [covered])
+  // The page mounted under the door is not painted until the light floods
+  // the doorway: its first raster then lands under the flood instead of in
+  // the middle of the door's swing. Never past the hold phase.
+  useEffect(() => {
+    if (!unpainted) return undefined
+    const timer = window.setTimeout(() => setUnpainted(false), FLOOD_AT - COVERED_AT)
+    return () => window.clearTimeout(timer)
+  }, [unpainted])
+  const doorHold = unpainted && phase === 'hold'
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('is-door-hold', doorHold)
+  }, [doorHold])
 
   useEffect(() => {
     if (intro !== 'show') return

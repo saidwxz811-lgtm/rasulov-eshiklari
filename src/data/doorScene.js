@@ -26,9 +26,12 @@ export function defaultVariantIndex(product) {
  * - A list page shows its own main door (PAGE_DOORS); any other page, and a
  *   product without a door (furniture), shows the shop's signature door.
  *
- * Returns { id, image, handleSide, leaves, handleStyle, handleUV, panels }:
- * `image` is the product photo, which the 3D stage maps to its processed
- * leaf textures; the handle fields place the 3D handle over the drawn one.
+ * Returns { id, image, handleSide, leaves, handleStyle, handleUV, panels,
+ * carving, casingStyle }: `image` is the product photo, which the 3D stage
+ * maps to its processed leaf textures; the handle fields place the 3D handle
+ * over the drawn one, `panels` and `carving` the mouldings and the carving
+ * over the drawn ones; `casingStyle` picks the casing. A colour variant
+ * shares the product's panels and carving unless it has its own.
  */
 export function doorForPath(pathname) {
   const productId = pathname.startsWith('/mahsulot/') ? decodeURIComponent(pathname.slice('/mahsulot/'.length)) : null
@@ -43,6 +46,8 @@ export function doorForPath(pathname) {
     handleStyle: variant?.handleStyle ?? product.handleStyle,
     handleUV: variant?.handleUV ?? product.handleUV,
     panels: variant?.panels ?? product.panels,
+    carving: variant?.carving ?? product.carving,
+    casingStyle: product.casingStyle,
     fallback: product.image, // if this colour has no processed photo
   }
 }
@@ -61,7 +66,9 @@ export function allDoorScenes() {
         leaves: product.leaves ?? 1,
         handleStyle: variant.handleStyle ?? product.handleStyle,
         handleUV: variant.handleUV ?? (variant.image === product.image ? product.handleUV : undefined),
-        panels: variant.panels ?? (variant.image === product.image ? product.panels : undefined),
+        panels: variant.panels ?? product.panels,
+        carving: variant.carving ?? product.carving,
+        casingStyle: product.casingStyle,
         fallback: product.image,
       })),
     )

@@ -1890,5 +1890,7 @@
    "x": 0.0555,
    "width": 0.008
   }
- }
+ },
+ "_carvingComment": "Photos whose carving is displaced in 3D: a height map (<name>-h.webp) is written for them. The zones are in the products data (carving).",
+ "_carving": ["doors/knyaz-oq.webp", "doors/knyaz-orex.webp", "doors/knyaz-gold-2.webp", "doors/classic-1.webp"]
 }

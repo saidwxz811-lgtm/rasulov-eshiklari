@@ -2,15 +2,22 @@
 //
 // The scene continues the room of the product photos: warm plaster wall with
 // a white skirting, chevron oak parquet, warm ceiling downlights washing the
-// wall, a moulded casing standing ~2 cm proud of the leaf. Wall and floor are
-// drawn in code (no texture files). The leaf is the product itself: its photo
-// (leaf only, delit) with a normal map and a roughness/metal map built by
-// scripts/build-door-fx.mjs, under a lacquer clearcoat. Real hardware is built
+// wall, a raking key light from the side. Wall and floor are drawn in code (no
+// texture files). The leaf is the product itself: its photo (leaf only,
+// delit) with normal, roughness/metal and cavity maps built by
+// scripts/build-door-fx.mjs, under a lacquer clearcoat. Over the photo stand
+// real mouldings swept along the photo's own panel lines, raised fields, and
+// on carved models the carving itself, displaced from a height map; the
+// casing is the product's own style (doorParts.js). Real hardware is built
 // over the handle drawn in the photo (rose or backplate, key plate, swept
-// lever; gold, black or chrome), and moulded doors get thin raised mouldings
-// over the drawn ones. The door hangs on hinges opposite its handle (two-leaf
-// doors on both outer edges); the lever is pressed, the leaf swings away into
-// a warm, softly lit room, and the camera walks through into the next page.
+// lever; gold, black or chrome). The door hangs on hinges opposite its handle
+// (two-leaf doors on both outer edges); the lever is pressed, the leaf swings
+// away into warm hazy light, and the camera walks through into the next page.
+//
+// The canvas is never blended over a page: a solid veil in the wall colour
+// covers the page first, the canvas is switched on under it, and the door
+// comes out of that colour; at the end a flood covers the canvas before it is
+// switched off.
 //
 // One renderer and one scene, built once. Every leaf shares one material
 // (only its textures change) and all hardware shares one program, so no
@@ -20,6 +27,7 @@ import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import manifest from './doorFx.manifest.json'
+import { buildCasing, panelGeometry } from './doorParts.js'
 import { DOOR_MOTION, DOOR_TIMELINE, ease, progress } from '../motion/tokens'
 
 const H = 2.2 // leaf height (m)
@@ -30,8 +38,6 @@ const LEAF_FRONT = -0.002 // z of the leaf's front face, just behind the wall fa
 const LINING = 0.028
 const STOP_W = 0.012 // door stop overlap: no light ever leaks round a shut leaf
 const STOP_D = 0.006
-const CASING = 0.09 // casing (architrave) width
-const CASING_D = 0.017 // its depth from the wall: 1.9 cm proud of the leaf
 const CEILING = 2.9
 const WALL_W = 16
 const WALL_H = CEILING + 0.2
@@ -93,22 +99,58 @@ const glowAlpha = () =>
 // Dark gradient for contact shadows and corner occlusion (dark at v = 0).
 const shadeAlpha = () => alphaTexture(4, 64, (u, v) => (1 - v) ** 2)
 
-// The room beyond: warm walls lit from a bright far window, the floor in the
-// page colour; blurred by construction (only gradients).
-const roomTexture = () =>
-  canvasTexture(256, 256, (ctx, w, h) => {
-    const g = ctx.createLinearGradient(0, 0, 0, h)
-    g.addColorStop(0, '#e9dccb')
-    g.addColorStop(0.45, '#fbf3e6')
-    g.addColorStop(1, '#e8dccc')
-    ctx.fillStyle = g
-    ctx.fillRect(0, 0, w, h)
-    const r = ctx.createRadialGradient(w / 2, h * 0.45, 0, w / 2, h * 0.45, w * 0.6)
-    r.addColorStop(0, 'rgba(255,250,240,1)')
-    r.addColorStop(1, 'rgba(255,250,240,0)')
-    ctx.fillStyle = r
-    ctx.fillRect(0, 0, w, h)
-  }, true)
+// Beyond the door there is no room to see, only warm light: a sky-like
+// gradient on a sphere (no edges, no corners) and a floor that fades into it.
+const HAZE_VERTEX = /* glsl */ `
+varying vec3 vDir;
+void main() {
+  vDir = normalize(position);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`
+const HAZE_FRAGMENT = /* glsl */ `
+varying vec3 vDir;
+uniform vec3 uLow;
+uniform vec3 uHigh;
+uniform vec3 uGlow;
+void main() {
+  float horizon = pow(1.0 - abs(vDir.y), 2.2);
+  float ahead = clamp(-vDir.z, 0.0, 1.0);
+  vec3 color = mix(uLow, uHigh, horizon);
+  color = mix(color, uGlow, pow(horizon, 6.0) * ahead);
+  gl_FragColor = vec4(color, 1.0);
+  #include <colorspace_fragment>
+}`
+
+// Soft light shaft out of the doorway: sheets (sides and top of a frustum)
+// lit additively, fading along their length and when seen edge-on.
+const BEAM_VERTEX = /* glsl */ `
+varying vec2 vUv;
+varying float vFacing;
+varying float vNear;
+void main() {
+  vUv = uv;
+  vec4 world = modelMatrix * vec4(position, 1.0);
+  vec3 n = normalize(mat3(modelMatrix) * normal);
+  vec3 toCamera = cameraPosition - world.xyz;
+  vFacing = abs(dot(n, normalize(toCamera)));
+  vNear = length(toCamera);
+  gl_Position = projectionMatrix * viewMatrix * world;
+}`
+const BEAM_FRAGMENT = /* glsl */ `
+varying vec2 vUv;
+varying float vFacing;
+varying float vNear;
+uniform vec3 uColor;
+uniform float uStrength;
+void main() {
+  float along = pow(1.0 - vUv.y, 2.0) * smoothstep(0.0, 0.08, vUv.y);
+  float across = smoothstep(0.0, 0.45, vUv.x) * smoothstep(1.0, 0.55, vUv.x);
+  // Never a sheet right in front of the lens.
+  float near = smoothstep(0.7, 1.8, vNear);
+  float a = uStrength * along * across * pow(vFacing, 1.2) * near;
+  gl_FragColor = vec4(uColor * a, 1.0);
+  #include <colorspace_fragment>
+}`
 
 // ---- Procedural room textures (drawn in code, no files) --------------------
 function mulberry32(seed) {
@@ -283,28 +325,6 @@ function pickTier() {
   return mobile && (cores <= 4 || memory <= 2) ? 'low' : 'high'
 }
 
-// Classic stepped casing profile across its width (p from the opening
-// outwards) and depth (d from the wall): a bevelled step at the opening, a
-// cove up to the flat fascia, an ogee, the back band with a rounded edge.
-// `map(p, d)` places it in the shape plane for each piece.
-function casingProfile(map) {
-  const s = new THREE.Shape()
-  const mm = (p, d) => map(p / 1000, d / 1000)
-  s.moveTo(...mm(0, 0))
-  s.lineTo(...mm(0, 10.5))
-  s.quadraticCurveTo(...mm(0, 12), ...mm(1.5, 12)) // bevelled arris
-  s.lineTo(...mm(9, 12)) // first step
-  s.quadraticCurveTo(...mm(11, 12), ...mm(11, 14)) // cove
-  s.quadraticCurveTo(...mm(11, 15.5), ...mm(12.5, 15.5))
-  s.lineTo(...mm(56, 15.5)) // fascia
-  s.bezierCurveTo(...mm(63, 15.5), ...mm(65, 17), ...mm(71, 17)) // ogee
-  s.lineTo(...mm(84, 17)) // back band
-  s.quadraticCurveTo(...mm(90, 17), ...mm(90, 12.5))
-  s.lineTo(...mm(90, 0))
-  s.closePath()
-  return s
-}
-
 // Skirting profile: depth d from the wall, height h; flat board, moulded top.
 function skirtingProfile(map) {
   const s = new THREE.Shape()
@@ -436,7 +456,12 @@ function leverGeometry(points, a, b, power) {
   return geometry
 }
 
-export function createDoorStage(canvas, host, flood) {
+// `layers`: the DOM layers over the canvas host: `veil` (solid wall colour:
+// covers the page before the canvas is shown), `iris` (the same colour at the
+// edges only: the door opens out of it), `flood` (the light beyond: covers the
+// canvas before it is hidden).
+export function createDoorStage(canvas, host, layers) {
+  const { flood, veil, iris } = layers
   const mobile = Math.min(window.innerWidth, window.innerHeight) < 768
   let tier = pickTier()
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
@@ -444,9 +469,14 @@ export function createDoorStage(canvas, host, flood) {
   let pixelRatio = tier === 'low' ? Math.min(1, maxRatio) : maxRatio
   renderer.setPixelRatio(pixelRatio)
   renderer.toneMapping = THREE.ACESFilmicToneMapping
+  // Lacquered white peaks at ~0.85 of full scale (no burnt whites).
   renderer.toneMappingExposure = 1.0
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  // Shadow maps are redrawn only when a caster moves (see pose): the camera
+  // alone moving changes nothing in them.
+  renderer.shadowMap.autoUpdate = false
+  let shadowState = ''
   host.dataset.tier = tier
 
   const scene = new THREE.Scene()
@@ -454,7 +484,7 @@ export function createDoorStage(canvas, host, flood) {
   const pmrem = new THREE.PMREMGenerator(renderer)
   const envTarget = pmrem.fromScene(new RoomEnvironment(), 0.04)
   scene.environment = envTarget.texture
-  scene.environmentIntensity = 0.32
+  scene.environmentIntensity = 0.28
   pmrem.dispose()
 
   const camera = new THREE.PerspectiveCamera(DOOR_MOTION.fovFrom, 1, 0.04, 60)
@@ -500,20 +530,41 @@ export function createDoorStage(canvas, host, flood) {
   }))
   wallMat.normalScale.set(0.4, 0.4)
 
-  const ceiling = new THREE.Mesh(keep(new THREE.PlaneGeometry(WALL_W, 10)), keep(new THREE.MeshStandardMaterial({ color: '#efe6da', roughness: 0.9 })))
+  // The ceiling reads light, as in the photos (lit by the room, not modelled).
+  const ceiling = new THREE.Mesh(keep(new THREE.PlaneGeometry(WALL_W, 10)), keep(new THREE.MeshStandardMaterial({ color: '#efe6da', roughness: 0.9, emissive: '#b8aa98', emissiveIntensity: 0.55 })))
   ceiling.rotation.x = Math.PI / 2
   ceiling.position.set(0, CEILING, 5)
   scene.add(ceiling)
 
-  // ---- The room beyond the door --------------------------------------------
-  const roomTex = keep(roomTexture())
-  const roomMat = keep(new THREE.MeshBasicMaterial({ color: '#c9bba8', map: roomTex, side: THREE.BackSide }))
-  const room = new THREE.Mesh(keep(new THREE.BoxGeometry(7, CEILING, 9)), roomMat)
-  room.position.set(0, CEILING / 2, -T - 4.5)
-  scene.add(room)
+  // ---- Beyond the door: warm light haze, no room to read -------------------
+  const linear = (hex) => new THREE.Color(hex)
+  const hazeRoomMat = keep(new THREE.ShaderMaterial({
+    vertexShader: HAZE_VERTEX,
+    fragmentShader: HAZE_FRAGMENT,
+    uniforms: { uLow: { value: linear('#e4d6c2') }, uHigh: { value: linear('#f2e9dc') }, uGlow: { value: linear('#f8f1e6') } },
+    side: THREE.BackSide,
+    depthWrite: false,
+  }))
+  const hazeRoom = new THREE.Mesh(keep(new THREE.SphereGeometry(5.5, 32, 16)), hazeRoomMat)
+  hazeRoom.position.set(0, 1.2, -T - 6)
+  hazeRoom.renderOrder = -1
+  scene.add(hazeRoom)
+  // The floor beyond the threshold: a warm light tone melting into the haze.
+  const farFloorMat = keep(new THREE.MeshBasicMaterial({
+    color: '#e0cfb4',
+    alphaMap: keep(alphaTexture(4, 64, (u, v) => (1 - smooth(0.0, 0.55, v)) ** 1.5)),
+    transparent: true,
+    depthWrite: false,
+    toneMapped: false,
+  }))
+  const farFloor = new THREE.Mesh(keep(new THREE.PlaneGeometry(5, 5)), farFloorMat)
+  farFloor.rotation.x = -Math.PI / 2
+  farFloor.position.set(0, 0.001, -T - 2.5)
+  scene.add(farFloor)
 
   // ---- Lights -------------------------------------------------------------
-  const hemi = new THREE.HemisphereLight('#fff4e8', '#5a4838', 1.15)
+  // Little flat fill: the door is modelled by the raking key light.
+  const hemi = new THREE.HemisphereLight('#fff4e8', '#5a4838', 1.1)
   scene.add(hemi)
 
   // Ceiling downlights: two wash the wall either side of the door (the
@@ -525,16 +576,21 @@ export function createDoorStage(canvas, host, flood) {
     scene.add(spot, spot.target)
     return spot
   })
-  const DOWN_INTENSITY = 11
-  const key = new THREE.SpotLight('#ffe2bd', 0, 9, 0.5, 0.85, 2)
-  key.position.set(0.15, CEILING - 0.02, 1.25)
-  key.target.position.set(0, 1.0, 0)
-  key.shadow.mapSize.set(mobile ? 512 : 1024, mobile ? 512 : 1024)
-  key.shadow.bias = -0.0004
-  key.shadow.normalBias = 0.02
-  key.shadow.radius = 4
+  const DOWN_INTENSITY = 12
+  // Key light: high on one side, raking across the door at ~33 degrees to
+  // the wall, so mouldings and carving throw real shadows. Placed per door
+  // (buildDoorway), opposite the camera's side.
+  const key = new THREE.SpotLight('#ffecd2', 0, 9, 0.66, 0.7, 2)
+  key.position.set(-0.95, 2.85, 1.35)
+  key.target.position.set(0.05, 1.3, 0)
+  key.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048)
+  key.shadow.bias = -0.0002
+  key.shadow.normalBias = 0.0035
+  key.shadow.radius = 3
+  key.shadow.camera.near = 1
+  key.shadow.camera.far = 6
   scene.add(key, key.target)
-  const KEY_INTENSITY = 26
+  const KEY_INTENSITY = 22
 
   // Downlight trims and their bloom (the only bright sources in view).
   const glowTex = keep(glowAlpha())
@@ -542,7 +598,7 @@ export function createDoorStage(canvas, host, flood) {
   const bloomMat = keep(new THREE.MeshBasicMaterial({ color: '#ffdcae', alphaMap: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, opacity: 0 }))
   const trimGeo = keep(new THREE.CircleGeometry(0.045, 24))
   const bloomGeo = keep(new THREE.PlaneGeometry(0.7, 0.7))
-  ;[[-1.3, 0.32], [1.3, 0.32], [0.15, 1.25]].forEach(([x, z]) => {
+  ;[[-1.3, 0.32], [1.3, 0.32]].forEach(([x, z]) => {
     const trim = new THREE.Mesh(trimGeo, trimMat)
     trim.rotation.x = Math.PI / 2
     trim.position.set(x, CEILING - 0.002, z)
@@ -574,19 +630,27 @@ export function createDoorStage(canvas, host, flood) {
   // Soft light pool on the floor and haze in the doorway (additive).
   const poolMat = keep(new THREE.MeshBasicMaterial({ color: WARM, alphaMap: keep(poolAlpha()), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }))
   const hazeMat = keep(new THREE.MeshBasicMaterial({ color: WARM, alphaMap: glowTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }))
+  // The light shaft out of the doorway (built per door, see buildDoorway).
+  const beamMat = keep(new THREE.ShaderMaterial({
+    vertexShader: BEAM_VERTEX,
+    fragmentShader: BEAM_FRAGMENT,
+    uniforms: { uColor: { value: linear('#ffe6c4') }, uStrength: { value: 0 } },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  }))
 
-  // Fine dust drifting in the beam (high tier).
-  const dustCount = 110
-  const dustPositions = new Float32Array(dustCount * 3)
-  for (let i = 0; i < dustCount; i += 1) {
-    dustPositions[i * 3] = (Math.random() - 0.5) * 1.6
-    dustPositions[i * 3 + 1] = 0.1 + Math.random() * 2
-    dustPositions[i * 3 + 2] = 0.05 + Math.random() * 2.2
-  }
+  // A little dust, only inside the light shaft, soft and faint (high tier).
+  const dustCount = 36
+  const dustSeed = new Float32Array(dustCount * 3)
+  const random = mulberry32(5)
+  for (let i = 0; i < dustSeed.length; i += 1) dustSeed[i] = random()
   const dustGeo = keep(new THREE.BufferGeometry())
-  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3))
-  const dustMat = keep(new THREE.PointsMaterial({ color: WARM, size: 0.012, map: glowTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }))
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(dustCount * 3), 3))
+  const dustMat = keep(new THREE.PointsMaterial({ color: WARM, size: 0.009, map: glowTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }))
   const dust = new THREE.Points(dustGeo, dustMat)
+  dust.frustumCulled = false
   scene.add(dust)
 
   // ---- Shared materials ---------------------------------------------------
@@ -596,8 +660,12 @@ export function createDoorStage(canvas, host, flood) {
   // the leaf opens.
   const leafShadeMat = keep(contactMat.clone())
   leafShadeMat.opacity = 0
+  // Thin dark lines at the feet of mouldings (RGBA vertex colours).
+  const footShadeMat = keep(new THREE.MeshBasicMaterial({ color: '#000', vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))
   const skirtMat = keep(new THREE.MeshStandardMaterial({ color: '#f3efe8', roughness: 0.42 }))
   const frameMat = keep(new THREE.MeshPhysicalMaterial({ color: '#efeae2', roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.3 }))
+  // Swept casing mouldings: the same paint, mitre joints shaded (vertex colours).
+  const casingMat = keep(new THREE.MeshPhysicalMaterial({ color: '#efeae2', roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.3, vertexColors: true }))
   const liningMat = keep(new THREE.MeshStandardMaterial({ color: '#efeae2', roughness: 0.5, emissive: '#3a3026' }))
   const edgeMat = keep(new THREE.MeshStandardMaterial({ color: '#efeae2', roughness: 0.5 }))
   const hingeMat = keep(new THREE.MeshStandardMaterial({ color: '#b8925a', roughness: 0.3, metalness: 1 }))
@@ -628,21 +696,24 @@ export function createDoorStage(canvas, host, flood) {
   const blankAlbedo = pixel(236, 232, 224, true)
 
   // One lacquered leaf material for every door: photo albedo, normal map,
-  // roughness (G) and metalness (B) from the mask map, clearcoat on top. The
-  // glass (mask R) glows with the room's light as the door opens.
+  // roughness (G) and metalness (B) from the mask map, cavity (A) darkening
+  // the hollows, clearcoat on top. The glass (mask R) glows with the room's
+  // light as the door opens. Whites are tinted a little warm and grey.
+  const LEAF_TINT = new THREE.Color('#c6c3bf')
   const leafMat = keep(new THREE.MeshPhysicalMaterial({
+    color: LEAF_TINT,
     map: blankAlbedo,
     normalMap: flatNormal,
     roughnessMap: flatMask,
     metalnessMap: flatMask,
     roughness: 1,
     metalness: 1,
-    clearcoat: 0.6,
-    clearcoatRoughness: 0.25,
+    clearcoat: 0.4,
+    clearcoatRoughness: 0.34,
     emissive: new THREE.Color(WARM),
     emissiveIntensity: 0,
   }))
-  leafMat.normalScale.set(1, 1)
+  leafMat.normalScale.set(1.8, 1.8)
   // The 3D lever covers the lever drawn in the photo; while it is pressed
   // down (a few frames), that strip of the leaf, and only it, shows the rows
   // just above and below it instead. The photo itself is never changed.
@@ -650,6 +721,7 @@ export function createDoorStage(canvas, host, flood) {
     uBand: { value: new THREE.Vector4(-1, -1, -1, -1) }, // u0, v0, u1, v1 on the leaf (v up)
     uBandFill: { value: 0 },
     uMapScale: { value: new THREE.Vector2(1, 1) },
+    uCavity: { value: 0.85 }, // how much the hollows (mask alpha) darken
   }
   leafMat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, leverBand)
@@ -657,7 +729,7 @@ export function createDoorStage(canvas, host, flood) {
       .replace('#include <common>', '#include <common>\nvarying vec2 vLeafUv;')
       .replace('#include <uv_vertex>', '#include <uv_vertex>\n\tvLeafUv = uv;')
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vLeafUv;\nuniform vec4 uBand;\nuniform float uBandFill;\nuniform vec2 uMapScale;')
+      .replace('#include <common>', '#include <common>\nvarying vec2 vLeafUv;\nuniform vec4 uBand;\nuniform float uBandFill;\nuniform vec2 uMapScale;\nuniform float uCavity;')
       .replace('#include <map_fragment>', `
 	vec2 bandIn = step( uBand.xy, vLeafUv ) * step( vLeafUv, uBand.zw );
 	float bandMask = uBandFill * bandIn.x * bandIn.y;
@@ -666,7 +738,8 @@ export function createDoorStage(canvas, host, flood) {
 	vec2 bandAbove = vec2( 0.0, uBand.w - vLeafUv.y + 0.003 );
 	vec4 sampledDiffuseColor = texture2D( map, vMapUv );
 	vec4 bandFill = mix( texture2D( map, vMapUv + bandBelow * uMapScale ), texture2D( map, vMapUv + bandAbove * uMapScale ), bandT );
-	diffuseColor *= mix( sampledDiffuseColor, bandFill, bandMask );`)
+	diffuseColor *= mix( sampledDiffuseColor, bandFill, bandMask );
+	diffuseColor.rgb *= mix( 1.0, texture2D( roughnessMap, vRoughnessMapUv ).a, uCavity * ( 1.0 - bandMask ) );`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
 	vec4 bandTexel = mix( texture2D( roughnessMap, vRoughnessMapUv + bandBelow ), texture2D( roughnessMap, vRoughnessMapUv + bandAbove ), bandT );
 	roughnessFactor = mix( roughnessFactor, roughness * bandTexel.g, bandMask );
@@ -674,7 +747,7 @@ export function createDoorStage(canvas, host, flood) {
       .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', 'mapN = mix( mapN, vec3( 0.0, 0.0, 1.0 ), bandMask );\n\tmapN.xy *= normalScale;'))
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= texture2D( roughnessMap, vRoughnessMapUv ).r;')
   }
-  leafMat.customProgramCacheKey = () => 'door-leaf-2'
+  leafMat.customProgramCacheKey = () => 'door-leaf-3'
 
   // ---- Door textures (lazy, a small LRU) ----------------------------------
   const doorTextures = new Map() // image -> { albedo, normal, mask, ready, fallback }
@@ -687,6 +760,7 @@ export function createDoorStage(canvas, host, flood) {
       if (doorway?.image === oldest) break
       ;[old.albedo, old.normal, old.mask, old.fallback].forEach((t) => t?.dispose())
       doorTextures.delete(oldest)
+      heightMaps.delete(oldest)
     }
     return entry
   }
@@ -738,6 +812,65 @@ export function createDoorStage(canvas, host, flood) {
     leverBand.uMapScale.value.copy(ready ? { x: 1, y: 1 } : leafMat.map.repeat)
   }
 
+  // Height maps of carved models (<id>-h.webp), read on the CPU: the carving
+  // is real displaced geometry, with its own normals and shadows.
+  const heightMaps = new Map() // image -> { data, w, h } | 'loading' | 'none'
+  function heightFor(image) {
+    const known = heightMaps.get(image)
+    if (known) return typeof known === 'object' ? known : null
+    heightMaps.set(image, 'loading')
+    const img = new Image()
+    img.decoding = 'async'
+    img.onload = () => {
+      const c = document.createElement('canvas')
+      c.width = img.naturalWidth
+      c.height = img.naturalHeight
+      const ctx = c.getContext('2d', { willReadFrequently: true })
+      ctx.drawImage(img, 0, 0)
+      const pixels = ctx.getImageData(0, 0, c.width, c.height).data
+      const data = new Float32Array(c.width * c.height)
+      for (let i = 0; i < data.length; i += 1) data[i] = pixels[i * 4] / 255
+      heightMaps.set(image, { data, w: c.width, h: c.height })
+      if (doorway?.image === image) {
+        doorway.carvings.forEach(displaceCarving)
+        shadowState = ''
+      }
+    }
+    img.onerror = () => heightMaps.set(image, 'none')
+    img.src = `${TEX}${doorEntry(image).id}-h.webp`
+    return null
+  }
+  const CARVE_DEPTH = 0.0065 // metres of relief at the brightest carving
+  function displaceCarving(carving) {
+    const field = heightFor(carving.image)
+    if (!field) return
+    const { geometry } = carving.mesh
+    const pos = geometry.attributes.position
+    const uv = geometry.attributes.uv
+    const [u0, v0, u1, v1] = carving.zone
+    const sample = (u, v) => {
+      const x = Math.min(field.w - 1.001, Math.max(0, u * field.w - 0.5))
+      const y = Math.min(field.h - 1.001, Math.max(0, v * field.h - 0.5))
+      const xi = Math.floor(x)
+      const yi = Math.floor(y)
+      const fx = x - xi
+      const fy = y - yi
+      const at = (xx, yy) => field.data[yy * field.w + xx]
+      return (at(xi, yi) * (1 - fx) + at(xi + 1, yi) * fx) * (1 - fy) + (at(xi, yi + 1) * (1 - fx) + at(xi + 1, yi + 1) * fx) * fy
+    }
+    for (let i = 0; i < pos.count; i += 1) {
+      const u = uv.getX(i)
+      const v = 1 - uv.getY(i) // from the top, as the image
+      const edge = Math.min((u - u0) / (u1 - u0), (u1 - u) / (u1 - u0), (v - v0) / (v1 - v0), (v1 - v) / (v1 - v0))
+      const fade = smooth(0, 0.07, edge)
+      const d = (sample(u, v) - 0.5) * 2 * CARVE_DEPTH * fade
+      pos.setZ(i, Math.max(-0.0006, d))
+    }
+    pos.needsUpdate = true
+    geometry.computeVertexNormals()
+    geometry.computeBoundingSphere()
+  }
+
   // ---- Doorway (rebuilt per door) -----------------------------------------
   let doorway = null
   function disposeDoorway() {
@@ -750,13 +883,6 @@ export function createDoorStage(canvas, host, flood) {
     doorway = null
   }
 
-  // Each piece is extruded along its length, then turned into place; the
-  // profile is laid out so the depth always ends up facing the room (+z).
-  // Legs: rotation.x = -90deg maps shape (x, y) to world (x, -y), extrusion up.
-  const legRight = casingProfile((p, d) => [p, -d])
-  const legLeft = casingProfile((p, d) => [-p, -d])
-  // Head: rotation.y = 90deg maps shape (x, y) to world (-x as z, y), extrusion along x.
-  const headShape = casingProfile((p, d) => [-d, p])
   // Skirting: rotation.y = +-90deg; the depth sign follows the side.
   const skirtRight = skirtingProfile((d, h) => [-d, h])
   const skirtLeft = skirtingProfile((d, h) => [d, h])
@@ -771,11 +897,19 @@ export function createDoorStage(canvas, host, flood) {
     const W = leafW + 2 * LINING
     const Ho = H + LINING
     const edge = new THREE.Color(info.edge)
-    // Casing, jamb and leaf edges take the door's own colour, as in the photos.
-    frameMat.color.copy(edge)
-    liningMat.color.copy(edge)
-    edgeMat.color.copy(edge)
-    liningMat.emissive.copy(edge).multiplyScalar(0.18)
+    // Jamb and leaf edges take the door's own colour (as the leaf renders:
+    // paint x tint); the casing a shade off it, as a separate piece.
+    const paint = edge.clone().multiply(LEAF_TINT)
+    frameMat.color.copy(paint).multiplyScalar(0.97)
+    casingMat.color.copy(frameMat.color)
+    liningMat.color.copy(paint)
+    edgeMat.color.copy(paint)
+    liningMat.emissive.copy(paint).multiplyScalar(0.12)
+    // The raking key comes from the side away from the camera.
+    const keySide = sceneInfo.leaves === 2 ? -1 : sceneInfo.handleSide === 'left' ? 1 : -1
+    key.position.set(keySide * 0.95, 2.85, 1.35)
+    key.target.position.set(-keySide * 0.05, 1.3, 0)
+    key.target.updateMatrixWorld()
 
     const add = (geometry, material, x, y, z, parent = group, shadows = true) => {
       const mesh = new THREE.Mesh(geometry, material)
@@ -786,7 +920,6 @@ export function createDoorStage(canvas, host, flood) {
       return mesh
     }
     const box = (w, h, d, material, x, y, z, parent) => add(new THREE.BoxGeometry(w, h, d), material, x, y, z, parent)
-    const roundedBox = (w, h, d, material, x, y, z) => add(new RoundedBoxGeometry(w, h, d, 2, 0.002), material, x, y, z)
 
     // The wall is one solid with the opening cut out: no joints, no seams.
     const outline = new THREE.Shape()
@@ -816,26 +949,18 @@ export function createDoorStage(canvas, host, flood) {
     box(STOP_W, H, STOP_D, liningMat, leafW / 2 - STOP_W / 2, H / 2, stopZ)
     box(leafW, STOP_W, STOP_D, liningMat, 0, H - STOP_W / 2, stopZ)
 
-    // Moulded casing: two legs on plinth blocks, a head with a small cornice.
-    const extrude = (shape, depth) => new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 6 })
-    const leftLeg = add(extrude(legLeft, Ho), frameMat, -W / 2, 0, 0)
-    leftLeg.rotation.x = -Math.PI / 2
-    const rightLeg = add(extrude(legRight, Ho), frameMat, W / 2, 0, 0)
-    rightLeg.rotation.x = -Math.PI / 2
-    const headW = W + 2 * CASING
-    const head = add(extrude(headShape, headW), frameMat, -headW / 2, Ho, 0)
-    head.rotation.y = Math.PI / 2
-    roundedBox(headW + 0.024, 0.03, CASING_D + 0.012, frameMat, 0, Ho + CASING + 0.015, (CASING_D + 0.012) / 2) // cornice cap
-    roundedBox(headW + 0.01, 0.01, CASING_D + 0.006, frameMat, 0, Ho + CASING + 0.004, (CASING_D + 0.006) / 2)
-    ;[-1, 1].forEach((side) => roundedBox(CASING + 0.01, 0.16, CASING_D + 0.006, frameMat, side * (W / 2 + CASING / 2), 0.08, (CASING_D + 0.006) / 2)) // plinth blocks
+    // The casing in the product's own style (see doorParts.js).
+    const casingStyle = sceneInfo.casingStyle ?? 'classic'
+    const casing = buildCasing(casingStyle, { W, Ho, solid: frameMat, swept: casingMat })
+    group.add(casing.group)
 
-    // White skirting on both sides, from the plinth blocks outwards.
-    const run = (WALL_W - headW) / 2
+    // White skirting on both sides, from the casing outwards.
+    const run = WALL_W / 2 - casing.halfW
     ;[-1, 1].forEach((side) => {
       const geo = new THREE.ExtrudeGeometry(side > 0 ? skirtRight : skirtLeft, { depth: run, bevelEnabled: false, curveSegments: 4 })
       const mesh = add(geo, skirtMat, 0, 0, 0)
       mesh.rotation.y = side > 0 ? Math.PI / 2 : -Math.PI / 2
-      mesh.position.set(side * (W / 2 + CASING + 0.005), 0, 0)
+      mesh.position.set(side * (casing.halfW + 0.002), 0, 0)
     })
 
     // Contact shadows and corner occlusion (cheap baked AO).
@@ -848,17 +973,48 @@ export function createDoorStage(canvas, host, flood) {
       return mesh
     }
     shade(WALL_W, 0.45, 0, 0.002, 0.225, -Math.PI / 2, 0, 0, 0.45) // wall/floor
-    shade(headW + 0.1, 0.16, 0, 0.003, 0.08, -Math.PI / 2, 0, 0, 0.35) // casing/floor
-    // Beside each casing leg, on the wall, dark at the casing (the plane's
-    // dark edge is its +y edge, turned to face the casing).
-    ;[-1, 1].forEach((side) => shade(Ho + CASING, 0.12, side * (W / 2 + CASING + 0.06), (Ho + CASING) / 2, 0.001, 0, 0, side > 0 ? Math.PI / 2 : -Math.PI / 2, 0.2))
+    shade(2 * casing.halfW + 0.1, 0.16, 0, 0.003, 0.08, -Math.PI / 2, 0, 0, 0.35) // casing/floor
+    // A thin dark line on the wall all round the casing (the plane's dark
+    // edge is its +y edge, turned to face the casing).
+    const legTop = casing.top - 0.02
+    ;[-1, 1].forEach((side) => shade(legTop, 0.035, side * (casing.halfW + 0.0175), legTop / 2, 0.0008, 0, 0, side > 0 ? Math.PI / 2 : -Math.PI / 2, 0.38))
+    shade(2 * (casing.crownW ?? casing.halfW), 0.03, 0, casing.top + 0.015, 0.0008, 0, 0, Math.PI, 0.3)
 
-    // Light pool and doorway haze.
+    // Light pool, doorway haze, and the light shaft out of the doorway.
     const pool = add(new THREE.PlaneGeometry(W * 3.2, 4.2), poolMat, 0, 0.004, 2.1, group, false)
     pool.rotation.x = -Math.PI / 2
     pool.renderOrder = 2
     const haze = add(new THREE.PlaneGeometry(W * 2.2, Ho * 1.5), hazeMat, 0, Ho * 0.5, 0.25, group, false)
     haze.renderOrder = 3
+    // Frustum from the opening (z = 0) widening and dropping toward the room.
+    const beamLen = 1.5
+    const near = [[-W / 2, 0.02], [W / 2, 0.02], [W / 2, Ho - 0.02], [-W / 2, Ho - 0.02]]
+    const far = [[-W / 2 - 0.22, 0], [W / 2 + 0.22, 0], [W / 2 + 0.18, Ho * 0.72], [-W / 2 - 0.18, Ho * 0.72]]
+    const beamPos = []
+    const beamUv = []
+    // Three sheets: left, top, right (the floor takes the pool).
+    ;[[0, 3], [3, 2], [2, 1]].forEach(([a, b]) => {
+      const quad = [[near[a], 0, 0], [near[b], 1, 0], [far[a], 0, 1], [far[b], 1, 1]].map(([[x, y], u, v]) => [x, y, v * beamLen, u, v])
+      ;[0, 2, 1, 1, 2, 3].forEach((k) => {
+        beamPos.push(quad[k][0], quad[k][1], quad[k][2])
+        beamUv.push(quad[k][3], quad[k][4])
+      })
+    })
+    const beamGeo = new THREE.BufferGeometry()
+    beamGeo.setAttribute('position', new THREE.Float32BufferAttribute(beamPos, 3))
+    beamGeo.setAttribute('uv', new THREE.Float32BufferAttribute(beamUv, 2))
+    beamGeo.computeVertexNormals()
+    const beamMesh = add(beamGeo, beamMat, 0, 0, -0.02, group, false)
+    beamMesh.renderOrder = 4
+    // Dust motes only inside that shaft.
+    const dustPos = dustGeo.attributes.position
+    for (let i = 0; i < dustCount; i += 1) {
+      const t = 0.08 + dustSeed[i * 3 + 2] * 0.8 // along the shaft
+      const halfW = W / 2 + 0.2 * t
+      const top = lerp(Ho, Ho * 0.72, t) * 0.9
+      dustPos.setXYZ(i, (dustSeed[i * 3] - 0.5) * 2 * halfW * 0.8, 0.12 + dustSeed[i * 3 + 1] * (top - 0.12), t * beamLen)
+    }
+    dustPos.needsUpdate = true
 
     // Leaves: a pivot on the back face at the hinge edge, so the leaf swings
     // away from the camera (into the room) without cutting the jamb. `shaded`
@@ -885,17 +1041,17 @@ export function createDoorStage(canvas, host, flood) {
         const knuckle = add(new THREE.CylinderGeometry(0.007, 0.007, 0.1, 10), hingeMat, 0, H * f, 0, pivot)
         knuckle.castShadow = false
       })
-      // Soft shade along the stops (dark edge = the plane's +y edge).
+      // A thin dark line along the stops (dark edge = the plane's +y edge).
       const strip = (w, x, y, rz) => {
-        const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.035), leafShadeMat)
+        const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.016), leafShadeMat)
         plane.position.set(x, y, LEAF_D / 2 + 0.0006)
         plane.rotation.z = rz
         plane.renderOrder = 1
         mesh.add(plane)
       }
-      if (shaded.includes('left')) strip(LEAF_H, -width / 2 + 0.0175, 0, Math.PI / 2)
-      if (shaded.includes('right')) strip(LEAF_H, width / 2 - 0.0175, 0, -Math.PI / 2)
-      strip(width, 0, LEAF_H / 2 - 0.0175, 0)
+      if (shaded.includes('left')) strip(LEAF_H, -width / 2 + 0.008, 0, Math.PI / 2)
+      if (shaded.includes('right')) strip(LEAF_H, width / 2 - 0.008, 0, -Math.PI / 2)
+      strip(width, 0, LEAF_H / 2 - 0.008, 0)
       group.add(pivot)
       return { pivot, hinge, mesh, u0, u1, width }
     }
@@ -919,42 +1075,51 @@ export function createDoorStage(canvas, host, flood) {
     // the local frame of the leaf mesh that shows it.
     const onLeaf = (leaf, u, v) => [((u - leaf.u0) / (leaf.u1 - leaf.u0) - 0.5) * leaf.width, (0.5 - v) * LEAF_H]
 
-    // Raised mouldings over the panels drawn in the photo: a 16 mm frame at
-    // each panel's outer edge and a 10 mm step round its field, 3-5 mm proud,
-    // bevelled, wearing the photo's own pixels.
-    const moulding = (leaf, rect, band, inward, depth, bevel) => {
-      const [ax, ay] = onLeaf(leaf, rect[0], rect[1])
-      const [bx, by] = onLeaf(leaf, rect[2], rect[3])
-      const o = inward ? [ax, by, bx, ay] : [ax - band, by - band, bx + band, ay + band]
-      const n = inward ? [ax + band, by + band, bx - band, ay - band] : [ax, by, bx, ay]
-      const shape = new THREE.Shape()
-      shape.moveTo(o[0] + bevel, o[1] + bevel)
-      shape.lineTo(o[2] - bevel, o[1] + bevel)
-      shape.lineTo(o[2] - bevel, o[3] - bevel)
-      shape.lineTo(o[0] + bevel, o[3] - bevel)
-      shape.closePath()
-      const field = new THREE.Path()
-      field.moveTo(n[0] - bevel, n[1] - bevel)
-      field.lineTo(n[0] - bevel, n[3] + bevel)
-      field.lineTo(n[2] + bevel, n[3] + bevel)
-      field.lineTo(n[2] + bevel, n[1] - bevel)
-      field.closePath()
-      shape.holes.push(field)
-      const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 1 })
+    // Real mouldings swept along the panel lines of the photo (outer edge on
+    // the drawn line), raised fields, foot shades; they wear the photo's own
+    // pixels (planar), and cast and receive shadows.
+    const withLeafUv = (geometry, leaf) => {
       const pos = geometry.attributes.position
-      const uv = geometry.attributes.uv
+      const uv = new Float32Array(pos.count * 2)
       for (let i = 0; i < pos.count; i += 1) {
-        uv.setXY(i, leaf.u0 + (pos.getX(i) / leaf.width + 0.5) * (leaf.u1 - leaf.u0), pos.getY(i) / LEAF_H + 0.5)
+        uv[i * 2] = leaf.u0 + (pos.getX(i) / leaf.width + 0.5) * (leaf.u1 - leaf.u0)
+        uv[i * 2 + 1] = pos.getY(i) / LEAF_H + 0.5
       }
-      const mesh = new THREE.Mesh(geometry, leafMat)
-      mesh.position.z = LEAF_D / 2 + bevel - 0.0002
-      mesh.receiveShadow = true // too fine to cast into the shadow map
-      leaf.mesh.add(mesh)
+      geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
+      return geometry
     }
-    ;(sceneInfo.panels ?? []).forEach(({ outer, inner }) => {
-      const leaf = leafOf((outer[0] + outer[2]) / 2)
-      moulding(leaf, outer, 0.016, true, 0.0025, 0.0012)
-      moulding(leaf, inner, 0.01, false, 0.0012, 0.001)
+    const onLeafFace = (geometry, leaf, material, lift, shadows) => {
+      const mesh = new THREE.Mesh(geometry, material)
+      mesh.position.z = LEAF_D / 2 + lift
+      mesh.castShadow = shadows
+      mesh.receiveShadow = shadows
+      if (!shadows) mesh.renderOrder = 1
+      leaf.mesh.add(mesh)
+      return mesh
+    }
+    ;(sceneInfo.panels ?? []).forEach((panel) => {
+      if (!panel.uv) return
+      const leaf = leafOf((panel.uv[0] + panel.uv[2]) / 2)
+      const toXY = (u, v) => onLeaf(leaf, u, v)
+      const parts = panelGeometry(panel, toXY, leafW)
+      onLeafFace(withLeafUv(parts.moulding, leaf), leaf, leafMat, -0.0002, true)
+      if (parts.field) onLeafFace(withLeafUv(parts.field, leaf), leaf, leafMat, -0.0002, true)
+      parts.shades.forEach((geometry) => onLeafFace(geometry, leaf, footShadeMat, 0, false))
+    })
+
+    // Carving: a dense plane over each ornament zone, displaced from the
+    // height map (when it arrives), wearing the leaf material itself.
+    const carvings = []
+    ;(sceneInfo.carving ?? []).forEach((zone) => {
+      const leaf = leafOf((zone[0] + zone[2]) / 2)
+      const [ax, ay] = onLeaf(leaf, zone[0], zone[1])
+      const [bx, by] = onLeaf(leaf, zone[2], zone[3])
+      const step = tier === 'high' ? 0.0028 : 0.0056
+      const geometry = new THREE.PlaneGeometry(bx - ax, ay - by, Math.ceil((bx - ax) / step), Math.ceil((ay - by) / step))
+      geometry.translate((ax + bx) / 2, (ay + by) / 2, 0)
+      withLeafUv(geometry, leaf)
+      const mesh = onLeafFace(geometry, leaf, leafMat, 0.0002, true)
+      carvings.push({ mesh, zone, image: sceneInfo.image })
     })
 
     // Hardware over the handle drawn in the photo. The manifest has, per
@@ -1098,21 +1263,27 @@ export function createDoorStage(canvas, host, flood) {
       lever: activeLever,
       leafW,
       W,
+      casing,
+      carvings,
       image: sceneInfo.image,
       handleSide: sceneInfo.handleSide,
       double: leaves === 2,
-      key: `${sceneInfo.image}|${leaves}|${sceneInfo.handleSide}|${sceneInfo.handleStyle ?? ''}`,
+      key: keyOf(sceneInfo),
     }
     texturesFor(sceneInfo.image)
     applyDoorTextures(sceneInfo.image)
+    carvings.forEach(displaceCarving)
+    shadowState = ''
   }
+  const keyOf = (s) => `${s.image}|${s.leaves === 2 ? 2 : 1}|${s.handleSide}|${s.handleStyle ?? ''}|${s.casingStyle ?? ''}|${(s.panels ?? []).length}|${(s.carving ?? []).length}`
 
   // Camera distance that frames door and casing on any screen shape.
   const restDistance = () => {
-    const vertical = Math.max((H + CASING + 0.45) / 0.8, (doorway.W + 2 * CASING + 0.4) / (0.86 * camera.aspect))
+    const { top, halfW, crownW } = doorway.casing
+    const vertical = Math.max((top + 0.36) / 0.8, (2 * Math.max(halfW, crownW ?? 0) + 0.4) / (0.86 * camera.aspect))
     return vertical / (2 * Math.tan(deg(DOOR_MOTION.fovFrom / 2)))
   }
-  const lookY = (H + CASING) / 2 + 0.04
+  const lookY = () => doorway.casing.top / 2 + 0.04
   const tmp = new THREE.Vector3()
 
   // A gentle three-quarter view from the handle side for single doors, so the
@@ -1130,6 +1301,11 @@ export function createDoorStage(canvas, host, flood) {
   }
 
   let fromOpacity = 0
+  // DOM layers: only written when the value changes.
+  const setOpacity = (el, value) => {
+    const v = value <= 0.001 ? '0' : value >= 0.999 ? '1' : value.toFixed(3)
+    if (el.style.opacity !== v) el.style.opacity = v
+  }
 
   // The whole choreography as a pure function of time.
   function pose(ms) {
@@ -1155,7 +1331,12 @@ export function createDoorStage(canvas, host, flood) {
       const angle = deg(DOOR_MOTION.openAngle) * open + nudge
       leaf.pivot.rotation.y = leaf.hinge === 'left' ? angle : -angle
     })
-    leafShadeMat.opacity = 0.3 * (1 - Math.min(1, opened * 4))
+    leafShadeMat.opacity = 0.42 * (1 - Math.min(1, opened * 4))
+    const casters = `${doorway.key}|${leaves.map((leaf) => leaf.pivot.rotation.y.toFixed(4)).join(',')}|${doorway.lever?.rotation.z.toFixed(3)}|${tier}`
+    if (casters !== shadowState) {
+      shadowState = casters
+      renderer.shadowMap.needsUpdate = true
+    }
 
     // Camera: slow dolly-in through cover and open, then the push-through.
     const rest = restPose()
@@ -1171,30 +1352,36 @@ export function createDoorStage(canvas, host, flood) {
       lerp(ay, 1.3, push) + shake,
       lerp(az, -2.4, push),
       0,
-      lerp(lookY, 1.3, push),
+      lerp(lookY(), 1.3, push),
       lerp(0, -12, push),
       lerp(DOOR_MOTION.fovFrom, DOOR_MOTION.fovTo, push),
     )
 
-    const on = ease.outCubic(progress(ms, [0, 320]))
-    key.intensity = KEY_INTENSITY * on
+    // The room lights are simply on (the canvas is only shown under the veil).
+    key.intensity = KEY_INTENSITY
     downlights.forEach((spot) => {
-      spot.intensity = DOWN_INTENSITY * on
+      spot.intensity = DOWN_INTENSITY
     })
-    bloomMat.opacity = 0.55 * on
+    bloomMat.opacity = 0.55
     beam.intensity = BEAM_INTENSITY * lightUp
     leafMat.emissiveIntensity = 0.9 * lightUp
-    poolMat.opacity = 0.22 * lightUp * (1 - push * 0.6)
-    hazeMat.opacity = 0.08 * lightUp + 0.22 * push
+    poolMat.opacity = 0.2 * lightUp * (1 - push * 0.6)
+    hazeMat.opacity = 0.06 * lightUp + 0.2 * push
+    beamMat.uniforms.uStrength.value = 0.12 * lightUp * (1 - push)
     dust.visible = tier === 'high'
-    dustMat.opacity = 0.6 * lightUp
-    dust.position.y = ms * 0.00004
-    dust.rotation.y = ms * 0.00005
+    dustMat.opacity = 0.22 * lightUp * (1 - push)
+    dust.position.y = ms * 0.00003
 
-    const cover = ease.outExpo(progress(ms, tl.cover))
-    const fade = ease.inOutSine(progress(ms, tl.reveal))
-    host.style.opacity = String(lerp(fromOpacity, 1, cover) * (1 - fade))
-    flood.style.opacity = String(ease.inOutSine(progress(ms, tl.flood)) * (1 - fade))
+    // DOM layers. The canvas is shown (opacity 1) only between the end of the
+    // cover and the start of the reveal, always under a solid layer when it
+    // switches: never blended with the page.
+    const shown = ms >= tl.cover[1] && ms < tl.reveal[0]
+    setOpacity(host, shown ? 1 : 0)
+    const veilIn = lerp(fromOpacity, 1, ease.inOutSine(progress(ms, tl.cover)))
+    const veilOut = 1 - ease.inOutSine(progress(ms, [tl.emerge[0], tl.emerge[0] + 0.55 * (tl.emerge[1] - tl.emerge[0])]))
+    setOpacity(veil, ms < tl.cover[1] ? veilIn : veilOut)
+    setOpacity(iris, ms < tl.cover[1] ? 0 : 1 - ease.inOutSine(progress(ms, tl.emerge)))
+    setOpacity(flood, ms < tl.reveal[0] ? ease.inOutSine(progress(ms, tl.flood)) : 1 - ease.inOutSine(progress(ms, tl.reveal)))
   }
 
   function resize() {
@@ -1243,6 +1430,9 @@ export function createDoorStage(canvas, host, flood) {
 
   let state = null
   let raf = 0
+  let prebuild = 0
+  const whenIdle = (fn) => ('requestIdleCallback' in window ? window.requestIdleCallback(fn, { timeout: 600 }) : window.setTimeout(fn, 120))
+  const cancelIdle = (id) => ('cancelIdleCallback' in window ? window.cancelIdleCallback(id) : window.clearTimeout(id))
   function frame(now) {
     if (!state) return
     adapt(now)
@@ -1257,18 +1447,24 @@ export function createDoorStage(canvas, host, flood) {
     if (doorEntry(sceneInfo.image)) return sceneInfo
     // No processed photo for this colour: the product's main photo, same
     // hinges; its handle and panels come from that photo's own data.
-    if (doorEntry(sceneInfo.fallback)) return { ...sceneInfo, image: sceneInfo.fallback, handleUV: undefined, panels: undefined }
+    // (the panels and carving were measured on the other photo).
+    if (doorEntry(sceneInfo.fallback)) return { ...sceneInfo, image: sceneInfo.fallback, handleUV: undefined, panels: undefined, carving: undefined }
     return fallback
   }
   const ensureDoorway = (sceneInfo) => {
     const info = normalise(sceneInfo)
-    const keyOf = `${info.image}|${info.leaves === 2 ? 2 : 1}|${info.handleSide}|${info.handleStyle ?? ''}`
-    if (!doorway || doorway.key !== keyOf) buildDoorway(info)
+    if (!doorway || doorway.key !== keyOf(info)) buildDoorway(info)
+  }
+  const clearLayers = () => {
+    host.style.opacity = '0'
+    ;[veil, iris, flood].forEach((el) => {
+      el.style.opacity = ''
+    })
   }
 
   return {
-    // Start the timeline. `opacity` lets a transition begin from an overlay
-    // that is still partly visible (a click during the previous fade-out).
+    // Start the timeline. `opacity`: how much of the page is already covered
+    // (a click during the previous fade-out): the veil starts from there.
     start(sceneInfo, opacity = 0) {
       resize()
       if ((key.castShadow ? 'high' : 'low') !== tier) applyTier()
@@ -1284,13 +1480,19 @@ export function createDoorStage(canvas, host, flood) {
     stop() {
       cancelAnimationFrame(raf)
       state = null
-      host.style.opacity = '0'
-      flood.style.opacity = '0'
+      clearLayers()
     },
     // Fetch a door's textures ahead of time (link hover, focus, touch).
+    // The doorway itself is built ahead too, in idle time, so the click
+    // does not pay for it.
     preload(sceneInfo) {
       const info = normalise(sceneInfo)
       texturesFor(info.image)
+      if (info.carving?.length) heightFor(info.image)
+      cancelIdle(prebuild)
+      prebuild = whenIdle(() => {
+        if (!state && (!doorway || doorway.key !== keyOf(info))) buildDoorway(info)
+      })
     },
     // Render the frame at `ms` of the timeline (visual checks, debug page).
     renderAt(sceneInfo, ms) {
@@ -1304,12 +1506,14 @@ export function createDoorStage(canvas, host, flood) {
     },
     // True once the given door's processed textures are on the GPU.
     isReady(sceneInfo) {
-      const entry = doorTextures.get(normalise(sceneInfo).image)
-      return Boolean(entry && entry.ready >= 3)
+      const info = normalise(sceneInfo)
+      const entry = doorTextures.get(info.image)
+      const carved = !info.carving?.length || heightMaps.get(info.image) !== 'loading'
+      return Boolean(entry && entry.ready >= 3 && carved)
     },
     // Compile the shaders and upload the room textures before the first
     // transition: a single and a two-leaf door are each drawn for real frames
-    // (no culling) while the overlay sits at 1 % opacity, invisible.
+    // (no culling) while the canvas is hidden.
     warm(samples, done) {
       resize()
       const jobs = [...samples]
@@ -1324,12 +1528,11 @@ export function createDoorStage(canvas, host, flood) {
               culled.push(obj)
             }
           })
-          ;[0, 440, 700].forEach((ms) => {
+          ;[300, 700, 1000].forEach((ms) => {
             pose(ms)
-            host.style.opacity = '0.01'
-            flood.style.opacity = '0'
             renderer.render(scene, camera)
           })
+          clearLayers()
           culled.forEach((obj) => {
             obj.frustumCulled = true
           })
@@ -1337,15 +1540,18 @@ export function createDoorStage(canvas, host, flood) {
           requestAnimationFrame(step)
           return
         }
-        host.style.opacity = '0'
+        clearLayers()
         done?.()
       }
       renderer.compile(scene, camera)
       step()
     },
     stats: () => ({ ...stats, tier, pixelRatio }),
+    // Dev only: the three.js objects, for the benchmark scripts.
+    debug: import.meta.env.DEV ? () => ({ renderer, scene, camera, key, beam, build: (s) => buildDoorway(normalise(s)), pose }) : undefined,
     dispose() {
       cancelAnimationFrame(raf)
+      cancelIdle(prebuild)
       disposeDoorway()
       doorTextures.forEach((entry) => [entry.albedo, entry.normal, entry.mask, entry.fallback].forEach((t) => t?.dispose()))
       disposables.forEach((item) => item.dispose())
